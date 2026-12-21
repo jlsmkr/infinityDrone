@@ -19,38 +19,37 @@
 
 const PadPreset PRESETS[] = {
   // Modelled on the reference worship pad in A: levels, beating speeds and
-  // depths, stereo width and attack were measured from the recording.
+  // depths, stereo width and attack were measured from the recording. Then
+  // tuned by ear: the ninths quieter, the overtones that rubbed against them
+  // (F#, G#) removed, the upper tones a bit softer, wider and more reverb.
   {
     .name = "WARM",
     .partials = {
-      {-24, 1,    0.0f, 0.59f, 0.65f, 0.40f},  // A2
-      {-17, 1,   -9.3f, 0.21f, 0.50f, 0.45f},  // E3
-      {-12, 1,  -13.1f, 0.70f, 0.56f, 0.50f},  // A3
-      { -5, 1,  -11.6f, 0.37f, 0.40f, 0.60f},  // E4
-      {  0, 1,  -12.0f, 0.50f, 0.32f, 0.65f},  // A4
-      {  2, 1,  -19.5f, 0.74f, 0.14f, 0.65f},  // B4
-      {  7, 1,  -13.0f, 0.90f, 0.24f, 0.70f},  // E5
-      { 12, 1,  -12.9f, 0.85f, 0.22f, 0.70f},  // A5
-      { 14, 1,  -19.6f, 1.28f, 0.14f, 0.75f},  // B5
-      { 19, 1,  -18.1f, 0.73f, 0.18f, 0.75f},  // E6
-      { 24, 1,  -23.9f, 0.34f, 0.10f, 0.75f},  // A6
-      {-12, 5,  -30.8f, 0.60f, 0.20f, 0.75f},  // C#6 (5th harmonic of A3)
-      {  2, 3,  -34.0f, 0.60f, 0.20f, 0.75f},  // F#6 (3rd harmonic of B4)
-      { -5, 5,  -31.9f, 0.60f, 0.20f, 0.75f},  // G#6 (5th harmonic of E4)
-      {  7, 3,  -33.0f, 0.60f, 0.20f, 0.75f},  // B6  (3rd harmonic of E5)
-      {  0, 5,  -38.5f, 0.60f, 0.20f, 0.75f},  // C#7 (5th harmonic of A4)
-      { 12, 3,  -32.7f, 0.60f, 0.20f, 0.75f},  // E7  (3rd harmonic of A5)
-      {  2, 6,  -48.2f, 0.60f, 0.20f, 0.75f},  // F#7 (6th harmonic of B4)
-      { 12, 4,  -38.8f, 0.60f, 0.20f, 0.75f},  // A7  (4th harmonic of A5)
+      {-24, 1,    1.5f, 0.59f, 0.65f, 0.70f},  // A2
+      {-17, 1,   -7.8f, 0.21f, 0.50f, 0.75f},  // E3
+      {-12, 1,  -11.6f, 0.70f, 0.56f, 0.80f},  // A3
+      { -5, 1,  -10.1f, 0.37f, 0.40f, 0.90f},  // E4
+      {  0, 1,  -10.5f, 0.50f, 0.32f, 0.95f},  // A4
+      {  2, 1,  -24.0f, 0.74f, 0.14f, 0.95f},  // B4
+      {  7, 1,  -14.0f, 0.90f, 0.24f, 1.00f},  // E5
+      { 12, 1,  -13.9f, 0.85f, 0.22f, 1.00f},  // A5
+      { 14, 1,  -24.1f, 1.28f, 0.14f, 1.00f},  // B5
+      { 19, 1,  -19.1f, 0.73f, 0.18f, 1.00f},  // E6
+      { 24, 1,  -24.9f, 0.34f, 0.10f, 1.00f},  // A6
+      {-12, 5,  -31.8f, 0.60f, 0.20f, 1.00f},  // C#6 (5th harmonic of A3)
+      {  7, 3,  -34.0f, 0.60f, 0.20f, 1.00f},  // B6  (3rd harmonic of E5)
+      {  0, 5,  -39.5f, 0.60f, 0.20f, 1.00f},  // C#7 (5th harmonic of A4)
+      { 12, 3,  -33.7f, 0.60f, 0.20f, 1.00f},  // E7  (3rd harmonic of A5)
+      { 12, 4,  -39.8f, 0.60f, 0.20f, 1.00f},  // A7  (4th harmonic of A5)
     },
-    .partial_count = 19,
-    .wander_db = 1.0f,
+    .partial_count = 16,
+    .wander_db = 1.5f,
     .wander_rate = 0.10f,
-    .drift_cents = 6.0f,
+    .drift_cents = 4.0f,
     .attack = 7.0f,
     .release = 5.0f,
-    .reverb_time = 17.0f,
-    .reverb_mix = 0.65f,
+    .reverb_time = 20.0f,
+    .reverb_mix = 0.75f,
     .shimmer = 0.10f,
   },
   // Light, airy shimmer pad: thin at the bottom (just a quiet root and
