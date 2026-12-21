@@ -54,42 +54,43 @@ const PadPreset PRESETS[] = {
   },
   // Light, airy shimmer pad: thin at the bottom (just a quiet root and
   // fifth), an ensemble core of octaves and fifths around A4, each as two
-  // pairs detuned +-9 cents, sus2/6 colours, and high octaves and fifths
+  // pairs detuned +-6 cents, sus2/6 colours, and high octaves and fifths
   // as very narrow breathing noise bands (so they shimmer, but never sound
-  // like organ pipes or hiss). Open hall with plenty of octave shimmer.
+  // like organ pipes or hiss). Soft: slow, shallow beating and slow wander.
+  // A long, very wet hall with plenty of octave shimmer.
   {
     .name = "AIR",
     .partials = {
-      { -24, 1,   -36.0f, 0.35f, 0.60f, 1.00f,    0.0f, 0.0f},  // A2
-      { -17, 1,   -34.0f, 0.45f, 0.60f, 1.00f,    0.0f, 0.0f},  // E3
-      { -12, 1,   -22.0f, 0.40f, 0.55f, 1.00f,   -9.0f, 0.0f},  // A3 (low)
-      { -12, 1,   -22.0f, 0.60f, 0.55f, 1.00f,    9.0f, 0.0f},  // A3 (high)
-      {  -5, 1,   -19.0f, 0.40f, 0.55f, 1.00f,   -9.0f, 0.0f},  // E4 (low)
-      {  -5, 1,   -19.0f, 0.60f, 0.55f, 1.00f,    9.0f, 0.0f},  // E4 (high)
-      {   0, 1,   -18.0f, 0.55f, 0.55f, 1.00f,   -9.0f, 0.0f},  // A4 (low)
-      {   0, 1,   -18.0f, 0.75f, 0.55f, 1.00f,    9.0f, 0.0f},  // A4 (high)
-      {   7, 1,   -20.0f, 0.60f, 0.55f, 1.00f,   -9.0f, 0.0f},  // E5 (low)
-      {   7, 1,   -20.0f, 0.85f, 0.55f, 1.00f,    9.0f, 0.0f},  // E5 (high)
-      {  12, 1,   -17.0f, 0.70f, 0.55f, 1.00f,   -9.0f, 0.0f},  // A5 (low)
-      {  12, 1,   -17.0f, 0.95f, 0.55f, 1.00f,    9.0f, 0.0f},  // A5 (high)
-      {   2, 1,   -30.0f, 0.50f, 0.50f, 1.00f,    0.0f, 0.0f},  // B4
-      {   4, 1,   -34.0f, 0.60f, 0.50f, 1.00f,    0.0f, 0.0f},  // C#5
-      {  14, 1,   -23.0f, 0.80f, 0.50f, 1.00f,    0.0f, 0.0f},  // B5
-      {  19, 1,   -20.0f, 0.90f, 0.50f, 1.00f,    0.0f, 5.0f},  // E6
-      {  24, 1,   -25.0f, 1.10f, 0.50f, 1.00f,    0.0f, 5.0f},  // A6
-      {  26, 1,   -31.0f, 1.30f, 0.50f, 1.00f,    0.0f, 5.0f},  // B6
-      {  31, 1,   -29.0f, 1.50f, 0.50f, 1.00f,    0.0f, 5.0f},  // E7
+      { -24, 1,   -37.0f, 0.17f, 0.36f, 1.00f,    0.0f, 0.0f},  // A2
+      { -17, 1,   -35.0f, 0.23f, 0.36f, 1.00f,    0.0f, 0.0f},  // E3
+      { -12, 1,   -23.0f, 0.20f, 0.33f, 1.00f,   -6.0f, 0.0f},  // A3 (low)
+      { -12, 1,   -23.0f, 0.30f, 0.33f, 1.00f,    6.0f, 0.0f},  // A3 (high)
+      {  -5, 1,   -20.0f, 0.20f, 0.33f, 1.00f,   -6.0f, 0.0f},  // E4 (low)
+      {  -5, 1,   -20.0f, 0.30f, 0.33f, 1.00f,    6.0f, 0.0f},  // E4 (high)
+      {   0, 1,   -19.0f, 0.28f, 0.33f, 1.00f,   -6.0f, 0.0f},  // A4 (low)
+      {   0, 1,   -19.0f, 0.38f, 0.33f, 1.00f,    6.0f, 0.0f},  // A4 (high)
+      {   7, 1,   -21.0f, 0.30f, 0.33f, 1.00f,   -6.0f, 0.0f},  // E5 (low)
+      {   7, 1,   -21.0f, 0.42f, 0.33f, 1.00f,    6.0f, 0.0f},  // E5 (high)
+      {  12, 1,   -18.0f, 0.35f, 0.33f, 1.00f,   -6.0f, 0.0f},  // A5 (low)
+      {  12, 1,   -18.0f, 0.47f, 0.33f, 1.00f,    6.0f, 0.0f},  // A5 (high)
+      {   2, 1,   -31.0f, 0.25f, 0.30f, 1.00f,    0.0f, 0.0f},  // B4
+      {   4, 1,   -35.0f, 0.30f, 0.30f, 1.00f,    0.0f, 0.0f},  // C#5
+      {  14, 1,   -24.0f, 0.40f, 0.30f, 1.00f,    0.0f, 0.0f},  // B5
+      {  19, 1,   -21.0f, 0.45f, 0.30f, 1.00f,    0.0f, 5.0f},  // E6
+      {  24, 1,   -26.0f, 0.55f, 0.30f, 1.00f,    0.0f, 5.0f},  // A6
+      {  26, 1,   -32.0f, 0.65f, 0.30f, 1.00f,    0.0f, 5.0f},  // B6
+      {  31, 1,   -30.0f, 0.75f, 0.30f, 1.00f,    0.0f, 5.0f},  // E7
     },
     .partial_count = 19,
     .wander_db = 2.0f,
-    .wander_rate = 0.15f,
+    .wander_rate = 0.08f,
     .drift_cents = 7.0f,
     .attack = 5.5f,
     .release = 6.5f,
-    .reverb_time = 20.0f,
-    .reverb_mix = 0.75f,
+    .reverb_time = 28.0f,
+    .reverb_mix = 0.88f,
     .shimmer = 0.42f,
-    .reverb_damp = 5500.0f,
+    .reverb_damp = 4800.0f,
     .reverb_mod_depth = 60.0f,
     .close_voicing = true,
   },

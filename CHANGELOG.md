@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Sound
+- `AIR` is softer and wider: slower, shallower beating, a gentler ensemble detune and slower movement. The hall is longer (28 s instead of 20 s) and much wetter.
+
 ## v1.0.0 – 2026-12-21
 
 The first real release. The pedal now plays four finished pads in every key, with smooth key changes and a display that shows what is playing and what comes next.
