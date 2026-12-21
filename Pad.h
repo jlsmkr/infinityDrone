@@ -1,8 +1,8 @@
 #pragma once
 // Additive pad. A preset is a list of partials (sine tones) with measured
-// levels, modelled on a reference worship pad. Each partial is a PAIR of sine
-// oscillators, detuned by a few tenths of a hertz: the pair beats slowly, which
-// is where the gentle "breathing" of the reference comes from. The two
+// levels, inspired by the pads heard in worship music. Each partial is a PAIR
+// of sine oscillators, detuned by a few tenths of a hertz: the pair beats
+// slowly, which is where the gentle "breathing" of the pad comes from. The two
 // oscillators sit on opposite sides of the stereo field, so the beating also
 // moves the sound between left and right.
 //

@@ -74,7 +74,7 @@ void Render(const char* outdir, const char* file, const std::vector<Event>& even
 int main(int argc, char** argv) {
   const char* out = argc > 1 ? argv[1] : ".";
 
-  // 1-4: each pad alone in A, like the reference
+  // 1-4: each pad alone in A
   Render(out, "01_WARM_in_A", {{0, "WARM", A}, {50, nullptr, 0}}, 62);
   Render(out, "02_RING_in_A", {{0, "RING", A}, {50, nullptr, 0}}, 62);
   Render(out, "03_DEEP_in_A", {{0, "DEEP", A}, {50, nullptr, 0}}, 62);

@@ -12,24 +12,23 @@
 // every chord in its key.
 //
 // The four pads are deliberately different instruments:
-//   WARM  a warm summer meadow: classic warm pad (modelled on a reference recording)
+//   WARM  a warm summer meadow: classic warm pad
 //   RING  sunlight through the leaves of a tree: open fifths high up, tones that come and go
 //   DEEP  sunbeams through water: wide roots and fifths, waves, sparkle, air bubbles
 //   WIND  a cool summer breeze: a high, clear, bright chord with softly sparkling top tones
 
 const PadPreset PRESETS[] = {
-  // Modelled on the reference worship pad in A. Each tone is a small
-  // ensemble of slightly detuned voices (like in the reference) instead of
-  // one pure sine, which sounded like an organ pipe. The level of every tone
-  // was matched to the reference, the C#6 overtone included. A fast, fine
-  // pitch flutter on every oscillator smears each tone into a soft band as
-  // wide as in the reference. Above about 1 kHz the reference is not purely
-  // tonal: a soft breath lies under the tones and falls off steeply towards
-  // the top. Six wide, twice-filtered breath bands on the chord tones copy
-  // that shape (matched to the reference within a few dB up to 10 kHz), so
+  // A warm summer meadow, inspired by a worship pad recording in A. Each
+  // tone is a small ensemble of slightly detuned voices instead of one pure
+  // sine, which sounded like an organ pipe. The levels of the tones were
+  // balanced by ear and by measurement, a C#6 overtone included. A fast, fine
+  // pitch flutter on every oscillator smears each tone into a soft band.
+  // Above about 1 kHz the pad is not purely tonal: a soft breath lies under
+  // the tones and falls off steeply towards the top. Six wide,
+  // twice-filtered breath bands on the chord tones give it that shape, so
   // there is air but no hiss. The high overtones (B6, C#7, E7, A7) are not
-  // steady: like in the reference they flare up now and then and fade back,
-  // which gives the subtle shimmer. Kept steady on purpose otherwise: little
+  // steady: they flare up now and then and fade back, which gives the subtle
+  // shimmer. Kept steady on purpose otherwise: little
   // slow drift, shallow slow beating in the bass and a calm reverb, so the
   // pad does not wobble.
   {
@@ -120,7 +119,7 @@ const PadPreset PRESETS[] = {
     .close_voicing = true,
   },
   // Sunbeams through water. An open stack of roots and fifths over four
-  // octaves (A1 .. E5), like the pad at the start of a well-known worship song,
+  // octaves (A1 .. E5), inspired by the pad at the start of a well-known worship song,
   // with a little more weight in the two lowest roots: no third, only a quiet ninth (B3) and the soft 3rd
   // and 5th harmonics of the low tones (B4, G#5, B5). Every main tone is a small
   // detuned ensemble with fine pitch flutter, so it sounds soft and smeared;
@@ -190,8 +189,8 @@ const PadPreset PRESETS[] = {
     .bubble_rate = 4.0f,
     .bubble_db = 0.0f,
   },
-  // A cool summer breeze: a high, clear, bright chord like the pad at the
-  // start of another well-known worship song. Root and fifth (E4 .. A6) with the ninth (B5, B6),
+  // A cool summer breeze: a high, clear, bright chord inspired by the pad
+  // at the start of another well-known worship song. Root and fifth (E4 .. A6) with the ninth (B5, B6),
   // the major seventh (G#6) and the fourth (D7) as bright colours, no third.
   // Almost pure tones (just a touch of ensemble low down), very little bass, a
   // little breath on top. The high tones flare up softly now and then, the
