@@ -6,6 +6,9 @@
 #include "Presets.h"
 #include <new>
 
+// Shown on the display at start-up. Raise it with every release.
+#define FIRMWARE_VERSION "1.2.0"
+
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 #define OLED_ADDR 0x3C
@@ -37,11 +40,66 @@ const char* NOTE_NAMES[] = {"C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A"
 // crossfade overloaded the CPU. The sine table takes the first 64 KB (DSP.h).
 static_assert(sizeof(float) * (dsp::kSineSize + 1) <= 0x10400, "the sine table overlaps the engine");
 static Engine& engine = *reinterpret_cast<Engine*>(0x20010400u);
-static_assert(sizeof(Engine) <= 0x20000 - 0x10400, "the engine does not fit into DTCM");
+static_assert(sizeof(Engine) <= 0x20000 - 0x10400 - 16, "the engine does not fit into DTCM");
 // The reverb's 400 KB of delay lines live in the internal AXI RAM, which
 // became free when the engine moved to DTCM: much faster than the external
 // SDRAM, where every cache miss costs many cycles.
 static ReverbMemory reverb_memory;
+
+// ---- Update mode ----
+// Holding STOP and START while switching on starts the STM32's built-in USB
+// bootloader (DFU), the same thing BOOT + RESET do: the pedal can then be
+// updated over USB without opening it. The sketch can't jump there directly
+// (clocks, caches and interrupts are already set up), so it leaves a note at
+// the end of DTCM, which survives a reset but is never touched by the linker,
+// and resets. Right after the reset, before the Arduino core sets anything
+// up, EnterBootloaderIfAsked() finds the note and jumps into the bootloader.
+// The bootloader lives in ROM and can't be overwritten: a failed update can
+// always be repeated.
+static volatile uint32_t* const boot_note = reinterpret_cast<volatile uint32_t*>(0x2001FFF0u);
+static const uint32_t kBootMagic = 0xB007DF00u;
+static const uint32_t kSystemBootloader = 0x1FF09800u;  // STM32H750 system memory
+
+static void EnterBootloaderIfAsked() {
+  if (boot_note[0] != kBootMagic || boot_note[1] != ~kBootMagic) return;
+  boot_note[0] = 0;
+  boot_note[1] = 0;
+  __disable_irq();
+  SysTick->CTRL = 0;
+  for (int i = 0; i < 8; i++) {
+    NVIC->ICER[i] = 0xFFFFFFFFu;
+    NVIC->ICPR[i] = 0xFFFFFFFFu;
+  }
+  __enable_irq();
+  const uint32_t* vectors = reinterpret_cast<const uint32_t*>(kSystemBootloader);
+  __set_MSP(vectors[0]);
+  reinterpret_cast<void (*)(void)>(vectors[1])();
+  while (true) {}
+}
+// .preinit_array runs before all constructors, so before the Arduino core's
+// start-up (premain) turns on caches, clocks and the SysTick.
+__attribute__((section(".preinit_array"), used))
+static void (*const enter_bootloader_if_asked)(void) = EnterBootloaderIfAsked;
+
+void StartUpdateMode() {
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(2);
+  display.setCursor(28, 2);
+  display.print("UPDATE");
+  display.setTextSize(1);
+  display.setCursor(0, 26);
+  display.print("Connect USB and open");
+  display.setCursor(0, 37);
+  display.print("flash.daisy.audio");
+  display.setCursor(0, 54);
+  display.print("now v" FIRMWARE_VERSION);
+  display.display();
+  boot_note[0] = kBootMagic;
+  boot_note[1] = ~kBootMagic;
+  __DSB();
+  NVIC_SystemReset();
+}
 
 Switch start_button, stop_button, set_button, prev_button, next_button;
 
@@ -213,6 +271,21 @@ void setup() {
     while (true); 
   }
 
+  // STOP + START held while switching on: update mode
+  delay(20);  // let the pull-ups settle
+  if (digitalRead(15) == LOW && digitalRead(16) == LOW) StartUpdateMode();
+
+  // start-up screen with the version
+  uint32_t splash_start = millis();
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(22, 18);
+  display.print("INFINITY DRONE");
+  display.setCursor(46, 36);
+  display.print("v" FIRMWARE_VERSION);
+  display.display();
+
   // DTCM is not cleared at boot like normal RAM: start from zeros
   memset(&engine, 0, sizeof(Engine));
   new (&engine) Engine();
@@ -230,6 +303,7 @@ void setup() {
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 #endif
 
+  while (millis() - splash_start < 1500) {}  // show the version for a moment
   drawUi();
 
   DAISY.begin(AudioCallback);

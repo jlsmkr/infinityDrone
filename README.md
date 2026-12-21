@@ -94,8 +94,29 @@ With Adafruit GFX 2.x the sketch doesn't compile (errors about `BRR`), and with 
 Board settings:
 - Board: *Generic STM32H7 Series*, board part number: *Daisy Seed*
 - Upload method: *STM32CubeProgrammer (DFU)*
+- USB support: *CDC (generic 'Serial' supersede U(S)ART)* – for the serial monitor and so that a `.bin` for the web programmer matches what the IDE uploads
+- Optimize: *Faster (-O2)*
 
 To upload, hold BOOT on the Daisy, press and release RESET, then let go of BOOT. After the upload the Arduino IDE may show the board as disconnected – that's normal, the sketch is running. The LED on the Daisy blinks slowly while everything is fine.
+
+## Updating a finished pedal
+
+Once the sketch is on the Daisy, it can be updated without opening the case – handy if you build pedals for friends:
+
+1. Connect the Daisy's USB port to a computer.
+2. Hold **Stop** and **Start** while switching the pedal on. The display shows `UPDATE` and the version that is on it now.
+3. Open [flash.daisy.audio](https://flash.daisy.audio) in Chrome or Edge, choose the `.bin` file of the new version (from the [releases](https://github.com/jlsmkr/infinityDrone/releases)) and press *Program*. The Arduino IDE can upload in this mode as well, without BOOT and RESET.
+4. Switch the pedal off and on again. The version it now runs is shown for a moment at start-up.
+
+Update mode uses the bootloader built into the Daisy's chip, the same one BOOT and RESET start. It can't be overwritten, so if an update goes wrong, simply do it again. To leave update mode without updating, switch the pedal off and on.
+
+To make the `.bin` file for a release, raise `FIRMWARE_VERSION` in `InfinityDrone.ino`, choose *Sketch → Export Compiled Binary* in the Arduino IDE and then run
+
+```
+python3 tools/make_bin.py build/<board>/InfinityDrone.ino.bin InfinityDrone-v1.2.0.bin
+```
+
+The web programmer only accepts files built like Electrosmith's own (it checks the first four bytes); the script adjusts these four bytes, which the sketch never uses.
 
 ## How the sound is made
 
