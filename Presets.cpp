@@ -230,6 +230,7 @@ const PadPreset PRESETS[] = {
     .jitter_rate = 14.0f,
     .smooth_breath = true,
     .stereo_width = 1.40f,
+    .voicing_offset = 1,     // E goes up (next to D and Eb): low down this high pad sounded dull
   },
 };
 

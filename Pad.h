@@ -62,6 +62,8 @@ struct PadPreset {
                            // after the other and each a little higher (root, fifth, ninth of
                            // the key); this many times per minute on average. 0 = off
   float bubble_db;         // their level, like a partial's level_db
+  int8_t voicing_offset;   // moves the octave break of the voicing (see ComputeVoicing):
+                           // 0 = keys D and Eb go up, E .. Ab down; 1 = D .. E up, F .. Ab down
 };
 
 // ---- Voicing: keep the pad in the same register in every key ----
@@ -129,10 +131,11 @@ inline void ComputeVoicing(const PadPreset* p, int count, int midi_root, int* sh
     bool bass = (((g_note[g] % 12) + 12) % 12 == 0) && g_note[g] <= -24;  // root at A2 or below
     // shift = theta .. theta + 11 = -5 .. +6: every tone stays within about
     // half an octave of where it is in A (D and Eb go up, E .. Ab down).
+    // A preset's voicing_offset moves that window (1: -4 .. +7, E goes up too).
     // (Letting tones flip at different keys kept the average height but put
     // the top voices up to an octave higher than in A, which sounded shrill.)
     g_bass[g] = bass;
-    int theta = -5;
+    int theta = -5 + p->voicing_offset;
     int r = ((k - theta) % 12 + 12) % 12;
     g_shift[g] = theta + r;
   }
