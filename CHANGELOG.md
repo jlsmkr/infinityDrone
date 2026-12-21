@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Sound
-- `AIR` is softer and wider: slower, shallower beating, a gentler ensemble detune and slower movement. The hall is longer (28 s instead of 20 s) and much wetter.
+- `AIR` has its own character now – a cool breeze at sunset instead of `WARM` without the bass: an open chain of fifths high up, clear tones without chorus that swell and fade like gusts of wind, a soft brightness that sweeps through now and then, and a longer (28 s), much wetter hall.
 
 ## v1.0.0 – 2026-12-21
 
