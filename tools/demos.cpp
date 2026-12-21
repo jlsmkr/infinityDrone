@@ -76,9 +76,9 @@ int main(int argc, char** argv) {
 
   // 1-4: each pad alone in A, like the reference
   Render(out, "01_WARM_in_A", {{0, "WARM", A}, {50, nullptr, 0}}, 62);
-  Render(out, "02_AIR_in_A", {{0, "AIR", A}, {50, nullptr, 0}}, 62);
+  Render(out, "02_RING_in_A", {{0, "RING", A}, {50, nullptr, 0}}, 62);
   Render(out, "03_DEEP_in_A", {{0, "DEEP", A}, {50, nullptr, 0}}, 62);
-  Render(out, "04_HALO_in_A", {{0, "HALO", A}, {50, nullptr, 0}}, 62);
+  Render(out, "04_WIND_in_A", {{0, "WIND", A}, {50, nullptr, 0}}, 62);
 
   // 5: a typical set: song in G, transition into a song in D, then quiet prayer in D (DEEP)
   Render(out, "05_Lobpreis_Ablauf", {
@@ -90,7 +90,7 @@ int main(int argc, char** argv) {
 
   // 6: same key, all four pads one after another
   Render(out, "06_Preset_Vergleich_in_E", {
-    {0, "WARM", E}, {30, "AIR", E}, {60, "HALO", E}, {90, "DEEP", E}, {120, nullptr, 0},
+    {0, "WARM", E}, {30, "RING", E}, {60, "WIND", E}, {90, "DEEP", E}, {120, nullptr, 0},
   }, 135);
 
   // 7: WARM through all twelve keys
@@ -100,11 +100,11 @@ int main(int argc, char** argv) {
   keys.push_back({144, nullptr, 0});
   Render(out, "07_WARM_alle_Tonarten", keys, 158);
 
-  // 8: key changes with big jumps, WARM then AIR: the pads re-voice and stay in place
+  // 8: key changes with big jumps, WARM then RING: the pads re-voice and stay in place
   std::vector<Event> jumps;
   int jump_keys[6] = {C, Cs, B, D, As, Ds};
   for (int i = 0; i < 6; i++) jumps.push_back({i * 15.0f, "WARM", jump_keys[i]});
-  for (int i = 0; i < 6; i++) jumps.push_back({90 + i * 15.0f, "AIR", jump_keys[i]});
+  for (int i = 0; i < 6; i++) jumps.push_back({90 + i * 15.0f, "RING", jump_keys[i]});
   jumps.push_back({180, nullptr, 0});
   Render(out, "08_Tonartwechsel", jumps, 195);
   return 0;

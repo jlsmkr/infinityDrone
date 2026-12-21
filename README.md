@@ -9,11 +9,11 @@ It fits into a guitar pedal case with an OLED display and five foot switches. No
 | Name | Character |
 |------|-----------|
 | `WARM` | Full and soft, the all-rounder. Calibrated against a reference pad recording. |
-| `AIR`  | Thin, bright and airy, with a lot of shimmer on top. |
+| `RING` | A cool breeze at sunset: open fifths high up, clear tones that swell and fade like gusts, with a lot of shimmer on top. |
 | `DEEP` | Sunbeams through water: a wide, soft stack of roots and fifths with gentle waves, high tones that sparkle like light under water and now and then a few air bubbles rising from the deep. |
-| `HALO` | Light: a high, clear and bright chord with softly sparkling top tones and a bright, shimmering hall. |
+| `WIND` | Light: a high, clear and bright chord with softly sparkling top tones and a bright, shimmering hall. |
 
-None of the pads has a third, so they work under major and minor chords. `AIR` has a quiet sixth and ninth in it (sus2/6), `DEEP` a quiet ninth and a soft major seventh, `HALO` a ninth, a major seventh and a fourth high up; they sit most nicely under major chords.
+None of the pads has a third, so they work under major and minor chords. `RING` has a quiet sixth and ninth in it (sus2/6), `DEEP` a quiet ninth and a soft major seventh, `WIND` a ninth, a major seventh and a fourth high up; they sit most nicely under major chords.
 
 ## Controls
 
@@ -104,7 +104,7 @@ There are no samples and no classic synth oscillators. Each sound is built from 
 - Every tone is really **two sine waves**, slightly detuned against each other and placed left and right. They beat slowly, which makes the pad breathe and gives it its width. There are no filters and no sharp waveforms, so it can't buzz.
 - Each tone wanders slowly and randomly in level and pitch, so the pad never repeats itself.
 - Behind it sits a large reverb (an 8-line feedback delay network) with an optional shimmer that adds the octave above.
-- `WARM` was measured against a reference recording – levels, beating speed, width and attack – and calibrated until it matched. `AIR` started from a second reference and was then made thinner and brighter on purpose.
+- `WARM` was measured against a reference recording – levels, beating speed, width and attack – and calibrated until it matched. `RING` started from a second reference and was then made thinner and brighter on purpose. `DEEP` and `WIND` were matched to the pads at the start of two worship songs.
 - The sounds are written in A. When you change the key, the pad stays roughly at the same height (within −5 to +6 semitones of A) instead of simply moving up or down. Single tones that would rub against each other are moved by an octave, and the volume is matched so that every key sounds equally loud.
 
 ## Listening on your computer

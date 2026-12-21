@@ -12,10 +12,10 @@
 // every chord in its key.
 //
 // The four pads are deliberately different instruments:
-//   WARM  classic warm synth pad (modelled on the reference recording)
-//   AIR   a cool breeze at sunset: open fifths high up, tones that come and go
-//   DEEP  underwater organ drone: low, hollow, muffled, rolling like waves
-//   HALO  choir "aah": vowel-shaped harmonics, ensemble of many voices
+//   WARM  a warm summer meadow: classic warm pad (modelled on a reference recording)
+//   RING  a cool breeze at sunset: open fifths high up, tones that come and go
+//   DEEP  sunbeams through water: wide roots and fifths, waves, sparkle, air bubbles
+//   WIND  light: a high, clear, bright chord with softly sparkling top tones
 
 const PadPreset PRESETS[] = {
   // Modelled on the reference worship pad in A. Each tone is a small
@@ -90,7 +90,7 @@ const PadPreset PRESETS[] = {
   // through the upper range now and then. The top is made of very narrow
   // breathing noise bands; a long, very wet hall with octave shimmer.
   {
-    .name = "AIR",
+    .name = "RING",
     .partials = {
       { -12, 1,  -23.0f, 0.22f, 0.25f, 1.00f, 0.0f, 0.0f},  // A3  root, quiet
       {  -5, 1,  -17.0f, 0.27f, 0.25f, 1.00f, 0.0f, 0.0f},  // E4  fifth
@@ -196,7 +196,7 @@ const PadPreset PRESETS[] = {
   // little breath on top. The high tones flare up softly now and then, the
   // hall is bright with octave shimmer, and the sides are louder than the middle.
   {
-    .name = "HALO",
+    .name = "WIND",
     .partials = {
       { -5, 1,  -23.0f, 0.16f, 0.25f, 1.00f,  -8.0f, 0.0f},  // E4 (1/2)
       { -5, 1,  -23.0f, 0.22f, 0.25f, 1.00f,   8.0f, 0.0f},  // E4 (2/2)

@@ -6,14 +6,17 @@
 - Crossfades between big pads overloaded the Daisy (crackling, hissing, a sluggish display). Now the pads' state and the sine table live in the fast DTCM memory and the reverb's delay lines in the internal RAM instead of the slow external SDRAM; the sine table is bigger, so it needs no interpolation; each voice is computed for a short run of samples at a time; and the core runs at 480 instead of 400 MHz. The sound is unchanged.
 - With `SHOW_CPU_LOAD` the audio CPU load is now also shown small in the corner of the display.
 
+### Changed
+- Two pads have new names: `AIR` is now `RING` and `HALO` is now `WIND`.
+
 ### Sound
 - `WARM` is steadier and no longer wobbles: much less pitch drift, shallower and slower beating in the bass, and a calmer reverb modulation.
 - `WARM` sounds much closer to the reference pad and less like an organ: every tone is now a small ensemble of slightly detuned voices instead of one pure sine, and the balance of all tones was matched to the reference, so the mids and highs are fuller and the bass no longer dominates.
 - `WARM` is breathier, softer at the top and wider: a fast, fine pitch flutter smears every tone into a soft band like in the reference, a quiet breath under the upper tones (shaped like the reference's, so it adds air without hiss) takes away the organ-like purity, the bass is spread wider and the reverb has a little more shimmer.
 - `WARM` shimmers: its high overtones flare up now and then and fade back like in the reference, and the mids are a little less present.
-- `AIR` has its own character now – a cool breeze at sunset instead of `WARM` without the bass: an open chain of fifths high up, clear tones without chorus that swell and fade like gusts of wind, a soft brightness that sweeps through now and then, and a longer (28 s), much wetter hall.
+- `RING` (formerly `AIR`) has its own character now – a cool breeze at sunset instead of `WARM` without the bass: an open chain of fifths high up, clear tones without chorus that swell and fade like gusts of wind, a soft brightness that sweeps through now and then, and a longer (28 s), much wetter hall.
 - `DEEP` is no longer a muffled underwater organ but sunbeams through water: a wide, soft stack of roots and fifths over four octaves modelled on the pad at the start of a well-known worship song, with gentle waves rolling through the mids, high tones that sparkle like light under water and, now and then, a few big air bubbles that rise from the deep, each one a little higher.
-- `HALO` is no longer a choir "aah" but light: a high, clear, bright chord modelled on the pad at the start of another well-known worship song – root and fifth with the ninth, major seventh and fourth as bright colours, almost pure tones with very little bass, softly sparkling top tones, a bright shimmering hall and a wide stereo image.
+- `WIND` (formerly `HALO`) is no longer a choir "aah" but light: a high, clear, bright chord modelled on the pad at the start of another well-known worship song – root and fifth with the ninth, major seventh and fourth as bright colours, almost pure tones with very little bass, softly sparkling top tones, a bright shimmering hall and a wide stereo image.
 
 ### Engine
 - New optional preset settings: `stereo_width` (sides louder than the middle; a mono sum stays the same) and `bubble_rate`/`bubble_db` (rising air bubbles in the key). Presets that don't use them sound exactly as before.
