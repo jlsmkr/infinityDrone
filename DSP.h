@@ -40,7 +40,7 @@ constexpr int kSineBits = 14;  // 16384 entries: no interpolation needed
 constexpr int kSineSize = 1 << kSineBits;
 #if defined(ARDUINO_ARCH_STM32) && defined(STM32H7xx)
 // On the Daisy the table lives in DTCM: zero-wait RAM right next to the core
-// that the data cache can't evict (the reverb streams a lot of SDRAM through
+// that the data cache can't evict (the reverb streams a lot of data through
 // that cache). The linker script leaves DTCM unused; the table takes the first
 // 64 KB, the engine sits right after it (see InfinityDrone.ino).
 inline float* const g_sine_table = reinterpret_cast<float*>(0x20000000u);

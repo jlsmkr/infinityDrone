@@ -13,7 +13,7 @@ It fits into a guitar pedal case with an OLED display and five foot switches. No
 | `DEEP` | Sunbeams through water: a wide, soft stack of roots and fifths with gentle waves, high tones that sparkle like light under water and now and then a few air bubbles rising from the deep. |
 | `WIND` | A cool summer breeze: a high, clear and bright chord with softly sparkling top tones and a bright, shimmering hall. |
 
-None of the pads has a third, so they work under major and minor chords. `RING` has a quiet sixth and ninth in it (sus2/6), `DEEP` a quiet ninth and a soft major seventh, `WIND` a ninth, a major seventh and a fourth high up; they sit most nicely under major chords.
+The pads are built on roots and fifths without a third in the body of the sound, so they work under major and minor chords. On top they have a few colours: `WARM` a quiet ninth and, very high up and very soft, the major third that is a natural overtone of the root; `RING` a quiet sixth and ninth (sus2/6); `DEEP` a ninth and a major seventh among its sparkling top tones; `WIND` a ninth, a major seventh and a fourth high up. So they all sit most nicely under major chords.
 
 ## Controls
 
@@ -99,10 +99,11 @@ To upload, hold BOOT on the Daisy, press and release RESET, then let go of BOOT.
 
 ## How the sound is made
 
-There are no samples and no classic synth oscillators. Each sound is built from about 20 sine tones (additive synthesis), and the life in it comes from small things:
+There are no samples and no classic synth oscillators. Each sound is built from 8 to 32 tones (additive synthesis), and the life in it comes from small things:
 
-- Every tone is really **two sine waves**, slightly detuned against each other and placed left and right. They beat slowly, which makes the pad breathe and gives it its width. There are no filters and no sharp waveforms, so it can't buzz.
+- Every tone is really **two sine waves**, slightly detuned against each other and placed left and right. They beat slowly, which makes the pad breathe and gives it its width. There are no sharp waveforms, so it can't buzz.
 - Each tone wanders slowly and randomly in level and pitch, so the pad never repeats itself.
+- A few extras give each pad its character: a fine, fast pitch flutter that turns tones into soft bands, quiet bands of breath-like noise high up instead of a tone, top tones that flare up now and then and fade back (sparkle), and in `DEEP` slow waves through the spectrum and the rising air bubbles.
 - Behind it sits a large reverb (an 8-line feedback delay network) with an optional shimmer that adds the octave above.
 - The pads are inspired by pad sounds from worship recordings, not copied from them. Listening to a few of those helped to understand what makes such a pad work – which tones it uses, how bright and how wide it is, how it moves – and that served as a starting point. No audio was sampled or reused: every sound is built from scratch out of sine tones, and each one was then shaped by ear around its own picture (a summer meadow, sunlight through leaves, sunbeams through water, a summer breeze). So in the end each pad has a sound of its own.
 - The sounds are written in A. When you change the key, the pad stays roughly at the same height (within −5 to +6 semitones of A) instead of simply moving up or down. Single tones that would rub against each other are moved by an octave, and the volume is matched so that every key sounds equally loud.
@@ -132,7 +133,7 @@ Each file plays A, D and E and then stops, so you hear the key changes and the r
 
 ## Tweaking
 
-To see how much of the processor is in use, set `SHOW_CPU_LOAD` in `InfinityDrone.ino` to 1 and open the serial monitor. A sound uses roughly 40 sine oscillators plus the reverb, and up to three sounds can play at once during a crossfade – so if you build your own presets with many more tones, keep an eye on this.
+The processor load is shown in the bottom left corner of the display (the peak of the last moments) and printed to the serial monitor at 115200 baud. To hide it, set `SHOW_CPU_LOAD` in `InfinityDrone.ino` to 0. A sound uses between 10 and about 55 sine oscillators plus the reverb, and up to three sounds can play at once during a crossfade – so if you build your own presets with many more tones, keep an eye on this. On the Daisy the four pads need about 30 % normally and up to about 60 % while crossfading.
 
 ## License
 

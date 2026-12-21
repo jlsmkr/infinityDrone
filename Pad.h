@@ -7,8 +7,8 @@
 // moves the sound between left and right.
 //
 // On top: slow random level wander per partial and a tiny pitch drift, so it
-// never repeats. No filters, no harsh waveforms: the spectrum is exactly what
-// the preset says.
+// never repeats. No harsh waveforms: the spectrum is what the preset says
+// (plus the optional extras below: breath bands, sparkle, sweep, bubbles).
 #include "DSP.h"
 
 #define MAX_PARTIALS 32
