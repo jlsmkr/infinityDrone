@@ -1,4 +1,4 @@
-renders/
+/renders/
 tools/render
 .DS_Store
 hardware/enclosure/*.blend1
