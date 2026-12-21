@@ -1,13 +1,8 @@
 # Changelog
 
-## Unreleased
+## v1.1.0 – 2026-12-21
 
-### Fixed
-- Crossfades between big pads overloaded the Daisy (crackling, hissing, a sluggish display). Now the pads' state and the sine table live in the fast DTCM memory and the reverb's delay lines in the internal RAM instead of the slow external SDRAM; the sine table is bigger, so it needs no interpolation; each voice is computed for a short run of samples at a time; and the core runs at 480 instead of 400 MHz. The sound is unchanged.
-- With `SHOW_CPU_LOAD` the audio CPU load is now also shown small in the corner of the display.
-
-### Changed
-- Two pads have new names: `AIR` is now `RING` and `HALO` is now `WIND`.
+All four pads were reworked, each one after its own picture of a moment in nature: `WARM` a warm summer meadow, `RING` a cool breeze at sunset, `DEEP` sunbeams through water and `WIND` light. Crossfades between big pads no longer overload the Daisy, and two pads have new names.
 
 ### Sound
 - `WARM` is steadier and no longer wobbles: much less pitch drift, shallower and slower beating in the bass, and a calmer reverb modulation.
@@ -19,8 +14,20 @@
 - `WIND` (formerly `HALO`) is no longer a choir "aah" but light: a high, clear, bright chord modelled on the pad at the start of another well-known worship song – root and fifth with the ninth, major seventh and fourth as bright colours, almost pure tones with very little bass, softly sparkling top tones, a bright shimmering hall and a wide stereo image.
 - `WIND` in E is no longer almost an octave below D: E now sits just above D and Eb, so this high, bright pad stays bright (the lowest key is now F). New optional preset setting `voicing_offset` for this.
 
+### Changed
+- Two pads have new names: `AIR` is now `RING` and `HALO` is now `WIND`.
+
+### Fixed
+- Crossfades between big pads overloaded the Daisy (crackling, hissing, a sluggish display). Now the pads' state and the sine table live in the fast DTCM memory and the reverb's delay lines in the internal RAM instead of the slow external SDRAM; the sine table is bigger, so it needs no interpolation; each voice is computed for a short run of samples at a time; and the core runs at 480 instead of 400 MHz. The sound is unchanged.
+- With `SHOW_CPU_LOAD` the audio CPU load is now also shown small in the corner of the display.
+
 ### Engine
 - New optional preset settings: `stereo_width` (sides louder than the middle; a mono sum stays the same) and `bubble_rate`/`bubble_db` (rising air bubbles in the key). Presets that don't use them sound exactly as before.
+- The core now runs at 480 MHz (instead of the 400 MHz the Arduino board package sets for the Daisy Seed).
+
+### Requirements
+- Any Daisy Seed works now: the reverb no longer needs the extra 65 MB SDRAM.
+- Libraries and board package as for v1.0.0.
 
 ## v1.0.0 – 2026-12-21
 
