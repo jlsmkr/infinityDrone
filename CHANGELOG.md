@@ -2,16 +2,16 @@
 
 ## v1.1.0 – 2026-12-21
 
-All four pads were reworked, each one after its own picture of a moment in nature: `WARM` a warm summer meadow, `RING` a cool breeze at sunset, `DEEP` sunbeams through water and `WIND` light. Crossfades between big pads no longer overload the Daisy, and two pads have new names.
+All four pads were reworked, each inspired by its own moment in nature: `WARM` a warm summer meadow, `RING` a ray of sunlight falling through the leaves of a tree, `DEEP` sunbeams through water and `WIND` a cool summer breeze. Crossfades between big pads no longer overload the Daisy, and two pads have new names.
 
 ### Sound
 - `WARM` is steadier and no longer wobbles: much less pitch drift, shallower and slower beating in the bass, and a calmer reverb modulation.
 - `WARM` sounds much closer to the reference pad and less like an organ: every tone is now a small ensemble of slightly detuned voices instead of one pure sine, and the balance of all tones was matched to the reference, so the mids and highs are fuller and the bass no longer dominates.
 - `WARM` is breathier, softer at the top and wider: a fast, fine pitch flutter smears every tone into a soft band like in the reference, a quiet breath under the upper tones (shaped like the reference's, so it adds air without hiss) takes away the organ-like purity, the bass is spread wider and the reverb has a little more shimmer.
 - `WARM` shimmers: its high overtones flare up now and then and fade back like in the reference, and the mids are a little less present.
-- `RING` (formerly `AIR`) has its own character now – a cool breeze at sunset instead of `WARM` without the bass: an open chain of fifths high up, clear tones without chorus that swell and fade like gusts of wind, a soft brightness that sweeps through now and then, and a longer (28 s), much wetter hall.
+- `RING` (formerly `AIR`) has its own character now – a ray of sunlight falling through the leaves of a tree instead of `WARM` without the bass: an open chain of fifths high up, clear tones without chorus that swell and fade like light flickering through leaves, a soft brightness that sweeps through now and then, and a longer (28 s), much wetter hall.
 - `DEEP` is no longer a muffled underwater organ but sunbeams through water: a wide, soft stack of roots and fifths over four octaves modelled on the pad at the start of a well-known worship song, with gentle waves rolling through the mids, high tones that sparkle like light under water and, now and then, a few big air bubbles that rise from the deep, each one a little higher.
-- `WIND` (formerly `HALO`) is no longer a choir "aah" but light: a high, clear, bright chord modelled on the pad at the start of another well-known worship song – root and fifth with the ninth, major seventh and fourth as bright colours, almost pure tones with very little bass, softly sparkling top tones, a bright shimmering hall and a wide stereo image.
+- `WIND` (formerly `HALO`) is no longer a choir "aah" but a cool summer breeze: a high, clear, bright chord modelled on the pad at the start of another well-known worship song – root and fifth with the ninth, major seventh and fourth as bright colours, almost pure tones with very little bass, softly sparkling top tones, a bright shimmering hall and a wide stereo image.
 - `WIND` in E is no longer almost an octave below D: E now sits just above D and Eb, so this high, bright pad stays bright (the lowest key is now F). New optional preset setting `voicing_offset` for this.
 
 ### Changed

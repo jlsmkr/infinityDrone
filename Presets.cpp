@@ -13,9 +13,9 @@
 //
 // The four pads are deliberately different instruments:
 //   WARM  a warm summer meadow: classic warm pad (modelled on a reference recording)
-//   RING  a cool breeze at sunset: open fifths high up, tones that come and go
+//   RING  sunlight through the leaves of a tree: open fifths high up, tones that come and go
 //   DEEP  sunbeams through water: wide roots and fifths, waves, sparkle, air bubbles
-//   WIND  light: a high, clear, bright chord with softly sparkling top tones
+//   WIND  a cool summer breeze: a high, clear, bright chord with softly sparkling top tones
 
 const PadPreset PRESETS[] = {
   // Modelled on the reference worship pad in A. Each tone is a small
@@ -83,11 +83,12 @@ const PadPreset PRESETS[] = {
     .jitter_rate = 14.0f,
     .smooth_breath = true,
   },
-  // A cool breeze at sunset. Not WARM without the bass, but its own shape:
-  // a chain of open fifths (A E B F#) high up, with no thick octave stacks
-  // and no ensemble chorus, so it sounds clear and cool. The tones swell and
-  // fade on their own like gusts of wind, and a soft brightness sweeps
-  // through the upper range now and then. The top is made of very narrow
+  // A ray of sunlight falling through the leaves of a tree. Not WARM without
+  // the bass, but its own shape: a chain of open fifths (A E B F#) high up,
+  // with no thick octave stacks and no ensemble chorus, so it sounds clear
+  // and cool. The tones swell and fade on their own like light flickering
+  // through leaves, and a soft brightness sweeps through the upper range
+  // now and then. The top is made of very narrow
   // breathing noise bands; a long, very wet hall with octave shimmer.
   {
     .name = "RING",
@@ -189,8 +190,8 @@ const PadPreset PRESETS[] = {
     .bubble_rate = 4.0f,
     .bubble_db = 0.0f,
   },
-  // Light: a high, clear, bright chord like the pad at the start of another
-  // well-known worship song. Root and fifth (E4 .. A6) with the ninth (B5, B6),
+  // A cool summer breeze: a high, clear, bright chord like the pad at the
+  // start of another well-known worship song. Root and fifth (E4 .. A6) with the ninth (B5, B6),
   // the major seventh (G#6) and the fourth (D7) as bright colours, no third.
   // Almost pure tones (just a touch of ensemble low down), very little bass, a
   // little breath on top. The high tones flare up softly now and then, the

@@ -9,9 +9,9 @@ It fits into a guitar pedal case with an OLED display and five foot switches. No
 | Name | Character |
 |------|-----------|
 | `WARM` | Full and soft, the all-rounder. Calibrated against a reference pad recording. |
-| `RING` | A cool breeze at sunset: open fifths high up, clear tones that swell and fade like gusts, with a lot of shimmer on top. |
+| `RING` | A ray of sunlight falling through the leaves of a tree: open fifths high up, clear tones that swell and fade like flickering light, with a lot of shimmer on top. |
 | `DEEP` | Sunbeams through water: a wide, soft stack of roots and fifths with gentle waves, high tones that sparkle like light under water and now and then a few air bubbles rising from the deep. |
-| `WIND` | Light: a high, clear and bright chord with softly sparkling top tones and a bright, shimmering hall. |
+| `WIND` | A cool summer breeze: a high, clear and bright chord with softly sparkling top tones and a bright, shimmering hall. |
 
 None of the pads has a third, so they work under major and minor chords. `RING` has a quiet sixth and ninth in it (sus2/6), `DEEP` a quiet ninth and a soft major seventh, `WIND` a ninth, a major seventh and a fourth high up; they sit most nicely under major chords.
 
