@@ -1,3 +1,5 @@
 renders/
 tools/render
 .DS_Store
+hardware/enclosure/*.blend1
+hardware/enclosure/__pycache__/

@@ -4,6 +4,8 @@ A drone pad pedal for the __Daisy Seed__. Pick a sound and a key with your feet,
 
 It fits into a guitar pedal case with an OLED display and five foot switches. No MIDI, no laptop, no samples: every sound is generated live on the Daisy.
 
+![Infinity Drone in a pedal case (design render)](hardware/enclosure/renders/pedal_front.png)
+
 ## The sounds
 
 | Name | Character |
@@ -43,6 +45,9 @@ We are using this one: https://www.otronic.nl/en/24-inch-oled-display-128x64-i2c
 
 ### Other hardware
 Five foot switches (momentary), a breadboard or perfboard, some jumper wires and an audio cable. For a first test an audio interface is handy to listen to the Daisy and record it.
+
+### Enclosure
+A design for a 145 x 121 x 39.5 mm die-cast box (1590XX size) – 3D model, renders and a 1:1 drilling template – is in [`hardware/enclosure`](hardware/enclosure).
 
 ## Wiring
 
