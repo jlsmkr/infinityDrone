@@ -1,7 +1,5 @@
 #pragma once
-#include "Synth.h"
 #include "Pad.h"
 
-extern Pad::Config deep;
-extern Pad::Config verby;
-extern Pad::Config airy;
+extern const PadPreset PRESETS[];
+extern const int PRESET_COUNT;

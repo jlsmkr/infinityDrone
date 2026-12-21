@@ -1,132 +1,170 @@
 #include "Presets.h"
 
-// ---------- SYNTHS ---------- //
+// Each pad is a list of partials: {note, harmonic, level dB, beat Hz, depth, width}
+//   note      semitones relative to the selected key (key = A -> 0 is A4, -24 is A2)
+//   harmonic  1 = the note itself, 3 / 5 = a soft overtone of that note
+//   level dB  relative to the loudest partial
+//   beat Hz   how fast the partial's two oscillators beat against each other
+//   depth     0..1, how deep that beating is
+//   width     0..1, how far apart in stereo the two oscillators sit
+//
+// Voicings use root, fifth, octave and ninth but no third, so a pad fits
+// every chord in its key.
+//
+// The four pads are deliberately different instruments:
+//   WARM  classic warm synth pad (modelled on the reference recording)
+//   AIR   wide, dark ensemble wash with a breath of shimmer (after the C/Am reference)
+//   DEEP  underwater organ drone: low, hollow, muffled, rolling like waves
+//   HALO  choir "aah": vowel-shaped harmonics, ensemble of many voices
 
-// 1. Deep Sea
-
-const Synth::Config deep_sub DSY_SDRAM_BSS = {
-  .notes = {
-    {-24, 1.001f, Oscillator::WAVE_SIN, 0.8f}, // A2
-    {-17, 1.001f, Oscillator::WAVE_SIN, 1.0f}, // E3
+const PadPreset PRESETS[] = {
+  // Modelled on the reference worship pad in A: levels, beating speeds and
+  // depths, stereo width and attack were measured from the recording.
+  {
+    .name = "WARM",
+    .partials = {
+      {-24, 1,    0.0f, 0.59f, 0.65f, 0.40f},  // A2
+      {-17, 1,   -9.3f, 0.21f, 0.50f, 0.45f},  // E3
+      {-12, 1,  -13.1f, 0.70f, 0.56f, 0.50f},  // A3
+      { -5, 1,  -11.6f, 0.37f, 0.40f, 0.60f},  // E4
+      {  0, 1,  -12.0f, 0.50f, 0.32f, 0.65f},  // A4
+      {  2, 1,  -19.5f, 0.74f, 0.14f, 0.65f},  // B4
+      {  7, 1,  -13.0f, 0.90f, 0.24f, 0.70f},  // E5
+      { 12, 1,  -12.9f, 0.85f, 0.22f, 0.70f},  // A5
+      { 14, 1,  -19.6f, 1.28f, 0.14f, 0.75f},  // B5
+      { 19, 1,  -18.1f, 0.73f, 0.18f, 0.75f},  // E6
+      { 24, 1,  -23.9f, 0.34f, 0.10f, 0.75f},  // A6
+      {-12, 5,  -30.8f, 0.60f, 0.20f, 0.75f},  // C#6 (5th harmonic of A3)
+      {  2, 3,  -34.0f, 0.60f, 0.20f, 0.75f},  // F#6 (3rd harmonic of B4)
+      { -5, 5,  -31.9f, 0.60f, 0.20f, 0.75f},  // G#6 (5th harmonic of E4)
+      {  7, 3,  -33.0f, 0.60f, 0.20f, 0.75f},  // B6  (3rd harmonic of E5)
+      {  0, 5,  -38.5f, 0.60f, 0.20f, 0.75f},  // C#7 (5th harmonic of A4)
+      { 12, 3,  -32.7f, 0.60f, 0.20f, 0.75f},  // E7  (3rd harmonic of A5)
+      {  2, 6,  -48.2f, 0.60f, 0.20f, 0.75f},  // F#7 (6th harmonic of B4)
+      { 12, 4,  -38.8f, 0.60f, 0.20f, 0.75f},  // A7  (4th harmonic of A5)
+    },
+    .partial_count = 19,
+    .wander_db = 1.0f,
+    .wander_rate = 0.10f,
+    .drift_cents = 6.0f,
+    .attack = 7.0f,
+    .release = 5.0f,
+    .reverb_time = 17.0f,
+    .reverb_mix = 0.65f,
+    .shimmer = 0.10f,
   },
-  .active_keys_count = 2,
-  .env_main  = {20.0f, 0.1f, 1.0f, 1.6f},
-  .eq_lpf    = {150.0f, 0.2f},
-  .eq_hpf    = {50.0f, 0.2f},
-  .eq_bell1   = {150.0f, 1.0f, -15.0f},
-  .eq_bell2   = {500.0f, 1.5f, -5.0f},
-  .lfo_amp  = {0.2f, 0.05f, true},
-  .lfo_lpf  = {0.0f, 0.0f, false},
+  // Light, airy shimmer pad: thin at the bottom (just a quiet root and
+  // fifth), an ensemble core of octaves and fifths around A4, each as two
+  // pairs detuned +-9 cents, sus2/6 colours, and high octaves and fifths
+  // as very narrow breathing noise bands (so they shimmer, but never sound
+  // like organ pipes or hiss). Open hall with plenty of octave shimmer.
+  {
+    .name = "AIR",
+    .partials = {
+      { -24, 1,   -36.0f, 0.35f, 0.60f, 1.00f,    0.0f, 0.0f},  // A2
+      { -17, 1,   -34.0f, 0.45f, 0.60f, 1.00f,    0.0f, 0.0f},  // E3
+      { -12, 1,   -22.0f, 0.40f, 0.55f, 1.00f,   -9.0f, 0.0f},  // A3 (low)
+      { -12, 1,   -22.0f, 0.60f, 0.55f, 1.00f,    9.0f, 0.0f},  // A3 (high)
+      {  -5, 1,   -19.0f, 0.40f, 0.55f, 1.00f,   -9.0f, 0.0f},  // E4 (low)
+      {  -5, 1,   -19.0f, 0.60f, 0.55f, 1.00f,    9.0f, 0.0f},  // E4 (high)
+      {   0, 1,   -18.0f, 0.55f, 0.55f, 1.00f,   -9.0f, 0.0f},  // A4 (low)
+      {   0, 1,   -18.0f, 0.75f, 0.55f, 1.00f,    9.0f, 0.0f},  // A4 (high)
+      {   7, 1,   -20.0f, 0.60f, 0.55f, 1.00f,   -9.0f, 0.0f},  // E5 (low)
+      {   7, 1,   -20.0f, 0.85f, 0.55f, 1.00f,    9.0f, 0.0f},  // E5 (high)
+      {  12, 1,   -17.0f, 0.70f, 0.55f, 1.00f,   -9.0f, 0.0f},  // A5 (low)
+      {  12, 1,   -17.0f, 0.95f, 0.55f, 1.00f,    9.0f, 0.0f},  // A5 (high)
+      {   2, 1,   -30.0f, 0.50f, 0.50f, 1.00f,    0.0f, 0.0f},  // B4
+      {   4, 1,   -34.0f, 0.60f, 0.50f, 1.00f,    0.0f, 0.0f},  // C#5
+      {  14, 1,   -23.0f, 0.80f, 0.50f, 1.00f,    0.0f, 0.0f},  // B5
+      {  19, 1,   -20.0f, 0.90f, 0.50f, 1.00f,    0.0f, 5.0f},  // E6
+      {  24, 1,   -25.0f, 1.10f, 0.50f, 1.00f,    0.0f, 5.0f},  // A6
+      {  26, 1,   -31.0f, 1.30f, 0.50f, 1.00f,    0.0f, 5.0f},  // B6
+      {  31, 1,   -29.0f, 1.50f, 0.50f, 1.00f,    0.0f, 5.0f},  // E7
+    },
+    .partial_count = 19,
+    .wander_db = 2.0f,
+    .wander_rate = 0.15f,
+    .drift_cents = 7.0f,
+    .attack = 5.5f,
+    .release = 6.5f,
+    .reverb_time = 20.0f,
+    .reverb_mix = 0.75f,
+    .shimmer = 0.42f,
+    .reverb_damp = 5500.0f,
+    .reverb_mod_depth = 60.0f,
+    .close_voicing = true,
+  },
+  // Underwater organ drone: low and hollow (odd harmonics), muffled, with a slow
+  // resonance rolling through it like waves and a gentle sway in pitch.
+  {
+    .name = "DEEP",
+    .partials = {
+      {-36, 1,     -7.9f, 0.07f, 0.70f, 0.10f},  // A1
+      {-24, 1,     -1.9f, 0.11f, 0.75f, 0.25f},  // A2
+      {-24, 3,     -8.9f, 0.15f, 0.65f, 0.35f},  // E4 (3rd harmonic)
+      {-24, 5,   -24.9f, 0.18f, 0.55f, 0.45f},  // C#5 (5th harmonic)
+      {-24, 7,   -32.9f, 0.20f, 0.50f, 0.55f},  // G5 (7th harmonic)
+      {-17, 1,     -5.9f, 0.09f, 0.75f, 0.30f},  // E3
+      {-17, 3,   -13.9f, 0.13f, 0.65f, 0.40f},  // B4 (3rd harmonic)
+      {-17, 5,   -33.9f, 0.16f, 0.55f, 0.50f},  // G#5 (5th harmonic)
+      {-12, 1,    -9.9f, 0.12f, 0.70f, 0.40f},  // A3
+      {-12, 3,   -22.9f, 0.17f, 0.60f, 0.50f},  // E5 (3rd harmonic)
+      { -5, 1,   -16.9f, 0.14f, 0.60f, 0.55f},  // E4
+    },
+    .partial_count = 11,
+    .wander_db = 2.00f,
+    .wander_rate = 0.04f,
+    .drift_cents = 2.00f,
+    .attack = 8.00f,
+    .release = 6.50f,
+    .reverb_time = 14.00f,
+    .reverb_mix = 0.62f,
+    .shimmer = 0.00f,
+    .sweep_db = 11.0f,       // a slow resonance rolls through 110..650 Hz like waves
+    .sweep_low = 110.0f,
+    .sweep_high = 650.0f,
+    .sweep_rate = 0.06f,
+    .warble_cents = 6.0f,    // the whole drone sways gently in pitch
+    .warble_rate = 0.11f,
+    .reverb_damp = 800.0f,   // muffled, as if heard through water
+  },
+  // Choir "aah": full harmonic series of E3, A3, E4, A4 shaped by vowel formants,
+  // with fast ensemble beating like many singers.
+  {
+    .name = "HALO",
+    .partials = {
+      {-17, 1,  -13.1f, 1.88f, 0.55f, 0.60f},  // E3
+      {-17, 2,  -18.6f, 2.52f, 0.55f, 0.80f},  // E4 (2nd harmonic)
+      {-17, 3,  -20.5f, 1.40f, 0.55f, 0.80f},  // B4 (3rd harmonic)
+      {-17, 4,  -14.0f, 1.56f, 0.55f, 0.80f},  // E5 (4th harmonic)
+      {-17, 5,  -26.5f, 2.20f, 0.55f, 0.80f},  // G#5 (5th harmonic)
+      {-12, 1,  -14.6f, 2.72f, 0.55f, 0.60f},  // A3
+      {-12, 2,  -17.6f, 2.12f, 0.55f, 0.80f},  // A4 (2nd harmonic)
+      {-12, 3,  -14.0f, 1.83f, 0.55f, 0.80f},  // E5 (3rd harmonic)
+      {-12, 4,  -17.3f, 2.76f, 0.55f, 0.80f},  // A5 (4th harmonic)
+      {-12, 5,  -31.7f, 1.27f, 0.55f, 0.80f},  // C#6 (5th harmonic)
+      {-12, 6,  -26.3f, 2.57f, 0.55f, 0.80f},  // E6 (6th harmonic)
+      {-12, 7,  -47.1f, 1.66f, 0.55f, 0.80f},  // G6 (7th harmonic)
+      { -5, 1,  -15.6f, 1.43f, 0.55f, 0.60f},  // E4
+      { -5, 2,  -10.0f, 1.39f, 0.55f, 0.80f},  // E5 (2nd harmonic)
+      { -5, 3,  -20.2f, 1.69f, 0.55f, 0.80f},  // B5 (3rd harmonic)
+      { -5, 4,  -26.2f, 2.51f, 0.55f, 0.80f},  // E6 (4th harmonic)
+      { -5, 6,  -43.1f, 2.13f, 0.55f, 0.80f},  // B6 (6th harmonic)
+      {  0, 1,  -14.6f, 2.22f, 0.55f, 0.60f},  // A4
+      {  0, 2,  -13.3f, 1.80f, 0.55f, 0.80f},  // A5 (2nd harmonic)
+      {  0, 3,  -26.3f, 2.08f, 0.55f, 0.80f},  // E6 (3rd harmonic)
+      {  0, 4,  -40.3f, 1.30f, 0.55f, 0.80f},  // A6 (4th harmonic)
+    },
+    .partial_count = 21,
+    .wander_db = 1.50f,
+    .wander_rate = 0.15f,
+    .drift_cents = 10.00f,
+    .attack = 4.50f,
+    .release = 5.50f,
+    .reverb_time = 18.00f,
+    .reverb_mix = 0.70f,
+    .shimmer = 0.12f,
+  },
 };
 
-const Synth::Config deep_warm DSY_SDRAM_BSS {
-  .notes = {
-    {-15, 1.001f, Oscillator::WAVE_TRI, 0.2f}, // F#3
-    {-12, 1.001f, Oscillator::WAVE_TRI, 1.0f}, // A3
-    {-8, 1.001f, Oscillator::WAVE_TRI, 0.5f},  // C#4
-    {-5, 1.001f, Oscillator::WAVE_TRI, 1.0f},  // E4
-  },
-  .active_keys_count = 4,
-  .env_main  = {20.0f, 0.1f, 1.0f, 1.6f},
-  .eq_lpf    = {350.0f, 0.2f},
-  .eq_hpf    = {150.0f, 0.2f},
-  .eq_bell1   = {250.0f, 0.8f, -20.0f},
-  .eq_bell2   = {1000.0f, 1.5f, 12.0f},
-  .lfo_amp  = {0.0f, 0.1f, false},
-  .lfo_lpf  = {0.3f, 50.0f, false},
-};
-
-const Synth::Config deep_mid DSY_SDRAM_BSS {
-  .notes = {
-    {-10, 1.001f, Oscillator::WAVE_SAW, 0.8f}, // B3
-    {-5, 1.001f, Oscillator::WAVE_SAW, 1.0f},  // E4
-    //{-1, 1.001f, Oscillator::WAVE_SQUARE, 0.8f},  // G#4
-    {2, 1.001f, Oscillator::WAVE_SAW, 0.5f},   // B4
-  },
-  .active_keys_count = 3,
-  .env_main  = {20.0f, 0.1f, 1.0f, 1.6f},
-  .eq_lpf    = {400.0f, 0.2f},
-  .eq_hpf    = {400.0f, 0.2f},
-  .eq_bell1   = {300.0f, 0.8f, -20.0f},
-  .eq_bell2   = {2000.0f, 2.0f, 4.0f},
-  .lfo_amp  = {0.0f, 0.0f, false},
-  .lfo_lpf  = {0.3f, 50.0f, false},
-};
-
-// unused
-const Synth::Config deep_shimmer DSY_SDRAM_BSS {
-  .notes = {
-    {14, 1.001f, Oscillator::WAVE_TRI, 0.4f}, // B5
-    {18, 1.001f, Oscillator::WAVE_TRI, 0.3f}, // E6
-    {26, 1.001f, Oscillator::WAVE_TRI, 0.2f}, // B6
-  },
-  .active_keys_count = 4,
-  .env_main  = {20.0f, 0.1f, 1.0f, 1.6f},
-  .eq_lpf    = {8000.0f, 0.2f},
-  .eq_hpf    = {3000.0f, 0.2f},
-  .eq_bell1   = {550.0f, 1.0f, -0.0f},
-  .eq_bell2   = {550.0f, 1.0f, -0.0f},
-  .lfo_amp  = {1.5f, 0.1f, true},
-  .lfo_lpf  = {0.3f, 50.0f, false},
-};
-
-// 2. Forest
-const Synth::Config verby_sub DSY_SDRAM_BSS = {
-  .notes = {
-    {-12, 1.001f, Oscillator::WAVE_TRI, 1.0f}, // A2
-    {-5, 1.001f, Oscillator::WAVE_TRI, 1.0f}, // E3
-  },
-  .active_keys_count = 2,
-  .env_main  = {20.0f, 0.1f, 1.0f, 1.6f},
-  .eq_lpf    = {800.0f, 0.2f},
-  .eq_hpf    = {400.0f, 0.2f},
-  .eq_bell1   = {300.0f, 0.3f, -16.0f},
-  .eq_bell2   = {1800.0f, 1.0f, 0.0f},
-  .lfo_amp  = {0.1f, 0.05f, true},
-  .lfo_lpf  = {0.0f, 0.0f, false},
-};
-
-const Synth::Config verby_mid DSY_SDRAM_BSS = {
-  .notes = {
-    {-5, 1.001f, Oscillator::WAVE_SQUARE, 1.0f}, // A2
-    {-2, 1.001f, Oscillator::WAVE_SQUARE, 1.0f}, // E3
-  },
-  .active_keys_count = 2,
-  .env_main  = {20.0f, 0.1f, 1.0f, 1.6f},
-  .eq_lpf    = {2000.0f, 0.2f},
-  .eq_hpf    = {1000.0f, 0.2f},
-  .eq_bell1   = {1000.0f, 1.0f, -20.0f},
-  .eq_bell2   = {2000.0f, 2.0f, -15.0f},
-  .lfo_amp  = {0.8f, 0.05f, true},
-  .lfo_lpf  = {0.0f, 0.0f, false},
-};
-
-// ----------- PADS ----------- //
-
-// like ocean or something
-Pad::Config deep = {
-  .layers = {
-    {deep_sub, 0.4f},
-    {deep_warm, 0.5f},
-    {deep_mid, 0.1f},
-  },
-  .active_layers_count = 3,
-  .eq_bell1 = {300.0f, 1.0f, -0.7f},
-  .eq_bell2 = {800.0f, 1.5f, -4.0f},
-  .name = "DEEP",
-};
-
-// like forest or something
-Pad::Config verby = {
-  .layers = {
-    {verby_sub, 0.4f},
-    {verby_mid, 0.4f},
-  },
-  .active_layers_count = 2,
-  .eq_bell1 = {300.0f, 1.0f, -0.0f},
-  .eq_bell2 = {800.0f, 1.5f, -0.0f},
-  .name = "VRBY",
-};
-
-// bright, thin, no deep notes
-Pad::Config airy;
+const int PRESET_COUNT = sizeof(PRESETS) / sizeof(PRESETS[0]);
