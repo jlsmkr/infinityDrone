@@ -8,7 +8,7 @@ It fits into a guitar pedal case with an OLED display and five foot switches. No
 
 | Name | Character |
 |------|-----------|
-| `WARM` | Full and soft, the all-rounder. Calibrated against a reference pad recording. |
+| `WARM` | A warm summer meadow: full and soft, the all-rounder. |
 | `RING` | A ray of sunlight falling through the leaves of a tree: open fifths high up, clear tones that swell and fade like flickering light, with a lot of shimmer on top. |
 | `DEEP` | Sunbeams through water: a wide, soft stack of roots and fifths with gentle waves, high tones that sparkle like light under water and now and then a few air bubbles rising from the deep. |
 | `WIND` | A cool summer breeze: a high, clear and bright chord with softly sparkling top tones and a bright, shimmering hall. |
@@ -104,7 +104,7 @@ There are no samples and no classic synth oscillators. Each sound is built from 
 - Every tone is really **two sine waves**, slightly detuned against each other and placed left and right. They beat slowly, which makes the pad breathe and gives it its width. There are no filters and no sharp waveforms, so it can't buzz.
 - Each tone wanders slowly and randomly in level and pitch, so the pad never repeats itself.
 - Behind it sits a large reverb (an 8-line feedback delay network) with an optional shimmer that adds the octave above.
-- `WARM` was measured against a reference recording – levels, beating speed, width and attack – and calibrated until it matched. `RING` started from a second reference and was then made thinner and brighter on purpose. `DEEP` and `WIND` were matched to the pads at the start of two worship songs.
+- The pads are inspired by pad sounds from worship recordings, not copied from them. Listening to a few of those helped to understand what makes such a pad work – which tones it uses, how bright and how wide it is, how it moves – and that served as a starting point. No audio was sampled or reused: every sound is built from scratch out of sine tones, and each one was then shaped by ear around its own picture (a summer meadow, sunlight through leaves, sunbeams through water, a summer breeze). So in the end each pad has a sound of its own.
 - The sounds are written in A. When you change the key, the pad stays roughly at the same height (within −5 to +6 semitones of A) instead of simply moving up or down. Single tones that would rub against each other are moved by an octave, and the volume is matched so that every key sounds equally loud.
 
 ## Listening on your computer
