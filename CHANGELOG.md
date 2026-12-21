@@ -11,6 +11,7 @@
 - `WARM` sounds much closer to the reference pad and less like an organ: every tone is now a small ensemble of slightly detuned voices instead of one pure sine, and the balance of all tones was matched to the reference, so the mids and highs are fuller and the bass no longer dominates.
 - `WARM` is breathier, softer at the top and wider: a fast, fine pitch flutter smears every tone into a soft band like in the reference, a quiet breath under the upper tones (shaped like the reference's, so it adds air without hiss) takes away the organ-like purity, the bass is spread wider and the reverb has a little more shimmer.
 - `WARM` shimmers: its high overtones flare up now and then and fade back like in the reference, and the mids are a little less present.
+- `AIR` has its own character now – a cool breeze at sunset instead of `WARM` without the bass: an open chain of fifths high up, clear tones without chorus that swell and fade like gusts of wind, a soft brightness that sweeps through now and then, and a longer (28 s), much wetter hall.
 
 ## v1.0.0 – 2026-12-21
 
