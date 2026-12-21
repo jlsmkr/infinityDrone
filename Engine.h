@@ -33,7 +33,7 @@ class Engine {
     current_slot_ = -1;
     mix_ = mix_target_ = 0.6f;
     master_ = 0.5f;
-    width_ = 0.95f;
+    width_ = width_target_ = 0.95f;
     side_hp_.Init(90.0f, sr);
   }
 
@@ -94,6 +94,7 @@ class Engine {
 
     for (size_t i = 0; i < n; i++) {
       mix_ += (mix_target_ - mix_) * 0.00002f;  // preset changes glide
+      width_ += (width_target_ - width_) * 0.00002f;
       // equal-power dry/wet
       float wet = dsp::sin01(mix_ * 0.25f), dry = dsp::sin01(0.25f + mix_ * 0.25f);
       float l = dry_l_[i] * dry + wet_l_[i] * wet * 1.6f;
@@ -137,6 +138,7 @@ class Engine {
     reverb_.SetModulation(preset->reverb_mod_depth > 0.0f ? preset->reverb_mod_depth : 140.0f,
                           preset->reverb_mod_rate > 0.0f ? preset->reverb_mod_rate : 0.55f);
     mix_target_ = dsp::clampf(preset->reverb_mix, 0.0f, 1.0f);
+    width_target_ = preset->stereo_width > 0.0f ? dsp::clampf(preset->stereo_width, 0.0f, 2.0f) : 0.95f;
   }
 
   Pad pads_[PAD_SLOTS];
@@ -144,7 +146,7 @@ class Engine {
   ShimmerReverb reverb_;
   dsp::OnePole hp_l_, hp_r_, lp_l_, lp_r_, side_hp_;
   float dry_l_[MAX_BLOCK], dry_r_[MAX_BLOCK], wet_l_[MAX_BLOCK], wet_r_[MAX_BLOCK];
-  float mix_, mix_target_, master_, width_;
+  float mix_, mix_target_, master_, width_, width_target_;
   int current_slot_;  // the slot started last
 
   volatile int cmd_seq_;

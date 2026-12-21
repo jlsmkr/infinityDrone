@@ -10,10 +10,10 @@ It fits into a guitar pedal case with an OLED display and five foot switches. No
 |------|-----------|
 | `WARM` | Full and soft, the all-rounder. Calibrated against a reference pad recording. |
 | `AIR`  | Thin, bright and airy, with a lot of shimmer on top. |
-| `DEEP` | Dark and muffled, like hearing a drone under water. Slow waves move through it. |
+| `DEEP` | Sunbeams through water: a wide, soft stack of roots and fifths with gentle waves, high tones that sparkle like light under water and now and then a few air bubbles rising from the deep. |
 | `HALO` | A choir-like "aah" with a fast ensemble shimmer. |
 
-`WARM`, `DEEP` and `HALO` have no third, so they work under major and minor chords alike. `AIR` has a quiet sixth and ninth in it (sus2/6), which sits nicely under major chords.
+None of the pads has a third, so they work under major and minor chords. `AIR` has a quiet sixth and ninth in it (sus2/6), `DEEP` a quiet ninth and a soft major seventh; both sit most nicely under major chords.
 
 ## Controls
 

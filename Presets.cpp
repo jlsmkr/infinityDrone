@@ -118,39 +118,76 @@ const PadPreset PRESETS[] = {
     .reverb_mod_depth = 60.0f,
     .close_voicing = true,
   },
-  // Underwater organ drone: low and hollow (odd harmonics), muffled, with a slow
-  // resonance rolling through it like waves and a gentle sway in pitch.
+  // Sunbeams through water. An open stack of roots and fifths over four
+  // octaves (A1 .. E5), like the pad at the start of a well-known worship song,
+  // with a little more weight in the two lowest roots: no third, only a quiet ninth (B3) and the soft 3rd
+  // and 5th harmonics of the low tones (B4, G#5, B5). Every main tone is a small
+  // detuned ensemble with fine pitch flutter, so it sounds soft and smeared;
+  // the mids reach up to about 1 kHz, a little breath above. Underwater
+  // movement: gentle waves roll through the mids and the pitch sways slightly.
+  // Light: the high tones flare up now and then like sun spots under water,
+  // up to E7. And now and then a few big air bubbles rise from the deep, each
+  // one a little higher. Very wide (the sides louder than the middle).
   {
     .name = "DEEP",
     .partials = {
-      {-36, 1,     -7.9f, 0.07f, 0.70f, 0.10f},  // A1
-      {-24, 1,     -1.9f, 0.11f, 0.75f, 0.25f},  // A2
-      {-24, 3,     -8.9f, 0.15f, 0.65f, 0.35f},  // E4 (3rd harmonic)
-      {-24, 5,   -24.9f, 0.18f, 0.55f, 0.45f},  // C#5 (5th harmonic)
-      {-24, 7,   -32.9f, 0.20f, 0.50f, 0.55f},  // G5 (7th harmonic)
-      {-17, 1,     -5.9f, 0.09f, 0.75f, 0.30f},  // E3
-      {-17, 3,   -13.9f, 0.13f, 0.65f, 0.40f},  // B4 (3rd harmonic)
-      {-17, 5,   -33.9f, 0.16f, 0.55f, 0.50f},  // G#5 (5th harmonic)
-      {-12, 1,    -9.9f, 0.12f, 0.70f, 0.40f},  // A3
-      {-12, 3,   -22.9f, 0.17f, 0.60f, 0.50f},  // E5 (3rd harmonic)
-      { -5, 1,   -16.9f, 0.14f, 0.60f, 0.55f},  // E4
+      {-36, 1,  -10.9f, 0.08f, 0.15f, 0.60f,   0.0f, 0.0f},  // A1
+      {-24, 1,   -3.6f, 0.22f, 0.25f, 1.00f,  -6.0f, 0.0f},  // A2 (1/2)
+      {-24, 1,   -3.6f, 0.28f, 0.25f, 1.00f,   6.0f, 0.0f},  // A2 (2/2)
+      {-17, 1,  -12.3f, 0.24f, 0.25f, 1.00f, -15.0f, 0.0f},  // E3 (1/3)
+      {-17, 1,  -12.3f, 0.31f, 0.25f, 1.00f,   0.0f, 0.0f},  // E3 (2/3)
+      {-17, 1,  -12.3f, 0.20f, 0.25f, 1.00f,  15.0f, 0.0f},  // E3 (3/3)
+      {-12, 1,  -15.7f, 0.28f, 0.25f, 1.00f, -10.0f, 0.0f},  // A3 (1/3)
+      {-12, 1,  -15.7f, 0.35f, 0.25f, 1.00f,   0.0f, 0.0f},  // A3 (2/3)
+      {-12, 1,  -15.7f, 0.24f, 0.25f, 1.00f,  10.0f, 0.0f},  // A3 (3/3)
+      {-10, 1,  -28.8f, 0.31f, 0.25f, 1.00f,   0.0f, 0.0f},  // B3
+      { -5, 1,  -21.2f, 0.20f, 0.25f, 1.00f, -10.0f, 0.0f},  // E4 (1/3)
+      { -5, 1,  -21.2f, 0.28f, 0.25f, 1.00f,   0.0f, 0.0f},  // E4 (2/3)
+      { -5, 1,  -21.2f, 0.35f, 0.25f, 1.00f,  10.0f, 0.0f},  // E4 (3/3)
+      {  0, 1,  -16.8f, 0.24f, 0.25f, 1.00f,  -6.0f, 0.0f},  // A4 (1/3)
+      {  0, 1,  -16.8f, 0.31f, 0.25f, 1.00f,   0.0f, 0.0f},  // A4 (2/3)
+      {  0, 1,  -16.8f, 0.20f, 0.25f, 1.00f,   6.0f, 0.0f},  // A4 (3/3)
+      {  7, 1,  -15.3f, 0.28f, 0.25f, 1.00f,  -6.0f, 0.0f},  // E5 (1/3)
+      {  7, 1,  -15.3f, 0.35f, 0.25f, 1.00f,   0.0f, 0.0f},  // E5 (2/3)
+      {  7, 1,  -15.3f, 0.24f, 0.25f, 1.00f,   6.0f, 0.0f},  // E5 (3/3)
+      {-17, 3,  -16.1f, 0.31f, 0.10f, 1.00f,   0.0f, 0.0f, 18.0f},  // E3 h3
+      {-17, 5,  -14.7f, 0.20f, 0.10f, 1.00f,   0.0f, 0.0f, 18.0f},  // E3 h5
+      { 12, 1,  -17.9f, 0.28f, 0.25f, 1.00f,   0.0f, 0.0f, 18.0f},  // A5
+      { -5, 3,  -16.1f, 0.35f, 0.10f, 1.00f,   0.0f, 0.0f, 18.0f},  // E4 h3
+      { 19, 1,  -34.2f, 0.24f, 0.25f, 1.00f,   0.0f, 0.0f, 18.0f},  // E6
+      { 24, 1,  -19.4f, 0.31f, 0.10f, 1.00f,   0.0f, 0.0f, 18.0f},  // A6
+      { 26, 1,  -22.4f, 0.20f, 0.10f, 1.00f,   0.0f, 0.0f, 18.0f},  // B6
+      { 31, 1,  -23.4f, 0.28f, 0.10f, 1.00f,   0.0f, 0.0f, 18.0f},  // E7
+      { 12, 1,  -46.0f, 0.00f, 0.00f, 1.00f,   0.0f, 250.0f},  // A5 breath
+      { 19, 1,  -46.0f, 0.00f, 0.00f, 1.00f,   0.0f, 300.0f},  // E6 breath
+      { 24, 1,  -36.0f, 0.00f, 0.00f, 1.00f,   0.0f, 350.0f},  // A6 breath
+      { 31, 1,  -40.0f, 0.00f, 0.00f, 1.00f,   0.0f, 450.0f},  // E7 breath
     },
-    .partial_count = 11,
-    .wander_db = 2.00f,
-    .wander_rate = 0.04f,
-    .drift_cents = 2.00f,
-    .attack = 8.00f,
-    .release = 6.50f,
-    .reverb_time = 14.00f,
-    .reverb_mix = 0.62f,
-    .shimmer = 0.00f,
-    .sweep_db = 11.0f,       // a slow resonance rolls through 110..650 Hz like waves
-    .sweep_low = 110.0f,
-    .sweep_high = 650.0f,
-    .sweep_rate = 0.06f,
-    .warble_cents = 6.0f,    // the whole drone sways gently in pitch
+    .partial_count = 31,
+    .wander_db = 1.5f,
+    .wander_rate = 0.06f,
+    .drift_cents = 1.5f,
+    .attack = 6.0f,
+    .release = 6.0f,
+    .reverb_time = 16.0f,
+    .reverb_mix = 0.70f,
+    .shimmer = 0.10f,
+    .sweep_db = 6.0f,
+    .sweep_low = 250.0f,
+    .sweep_high = 1400.0f,
+    .sweep_rate = 0.07f,
+    .warble_cents = 4.0f,
     .warble_rate = 0.11f,
-    .reverb_damp = 800.0f,   // muffled, as if heard through water
+    .reverb_damp = 3000.0f,
+    .reverb_mod_depth = 80.0f,
+    .reverb_mod_rate = 0.45f,
+    .close_voicing = true,
+    .jitter_cents = 30.0f,
+    .jitter_rate = 14.0f,
+    .smooth_breath = true,
+    .stereo_width = 1.50f,
+    .bubble_rate = 4.0f,
+    .bubble_db = 0.0f,
   },
   // Choir "aah": full harmonic series of E3, A3, E4, A4 shaped by vowel formants,
   // with fast ensemble beating like many singers.

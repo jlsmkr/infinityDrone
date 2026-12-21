@@ -55,6 +55,13 @@ struct PadPreset {
   float jitter_rate;       // ...how fast (Hz) at A2, faster higher up; 0 = default (16)
   bool smooth_breath;      // breath bands through two filter stages: they fall off twice as
                            // steeply, so no hiss is left high up around them
+  float stereo_width;      // stereo width of the whole sound above ~90 Hz, 0 = default (0.95);
+                           // above 1 the sides get louder than the middle. A mono sum is
+                           // unaffected (it only contains the middle)
+  float bubble_rate;       // > 0: now and then a few big air bubbles rise from the deep, one
+                           // after the other and each a little higher (root, fifth, ninth of
+                           // the key); this many times per minute on average. 0 = off
+  float bubble_db;         // their level, like a partial's level_db
 };
 
 // ---- Voicing: keep the pad in the same register in every key ----
@@ -173,6 +180,10 @@ class Pad {
     rng_.Seed(seed);
     mod_rng_.Seed(seed ^ 0xA5A5A5A5u);
     noise_rng_.Seed(seed ^ 0x5A5A5A5Au);
+    bubble_rng_.Seed(seed ^ 0x3C3C3C3Cu);
+    bubble_rate_ = 0.0f;
+    stream_left_ = 0;
+    for (int b = 0; b < kBubbles; b++) bubbles_[b].on = false;
     nl1_ = nl2_ = nr1_ = nr2_ = 0.0f;
     n_sine_ = n_noise_ = 0;
     fader_.Init();
@@ -287,6 +298,17 @@ class Pad {
         sine_idx_[n_sine_++] = i;
       }
     }
+    // rising air bubbles (own random generator: presets without them are unchanged)
+    bubble_rate_ = p->bubble_rate;
+    bubble_amp_ = kPartialGain * dsp::dbToGain(p->bubble_db) * voicing_gain;
+    bubble_root_ = 50 + ((midi_root - 50) % 12 + 12) % 12;  // the key's root in D3 .. C#4
+    bubble_ka_ = 1.0f - expf(-1.0f / (0.004f * sr_));      // 4 ms soft onset
+    bubble_timer_ = bubble_rate_ > 0.0f ? 3.0f + 5.0f * bubble_rng_.Uni() : 0.0f;
+    stream_left_ = 0;
+    stream_step_ = 0;
+    stream_timer_ = 0.0f;
+    for (int b = 0; b < kBubbles; b++) bubbles_[b].on = false;
+
     ctrl_counter_ = 0;
     attack_ = p->attack;
     fader_.FadeTo(1.0f, p->attack, sr_);
@@ -314,6 +336,13 @@ class Pad {
     n_noise_ = s.n_noise_;
     for (int i = 0; i < n_sine_; i++) sine_idx_[i] = s.sine_idx_[i];
     for (int i = 0; i < n_noise_; i++) noise_idx_[i] = s.noise_idx_[i];
+    bubble_rate_ = s.bubble_rate_;
+    bubble_amp_ = s.bubble_amp_;
+    bubble_root_ = s.bubble_root_;
+    bubble_ka_ = s.bubble_ka_;
+    bubble_timer_ = s.bubble_timer_;
+    stream_left_ = 0;
+    for (int b = 0; b < kBubbles; b++) bubbles_[b].on = false;
     ctrl_counter_ = 0;
     fader_.FadeTo(1.0f, attack_, sr_);
   }
@@ -411,6 +440,24 @@ class Pad {
         v.yl1 = yl1; v.yl2 = yl2; v.yr1 = yr1; v.yr2 = yr2;
       }
     }
+    for (int j = 0; j < kBubbles; j++) {
+      Bubble& b = bubbles_[j];
+      if (!b.on) continue;
+      dsp::SineOsc o = b.osc;
+      float att = b.att, dec = b.dec;
+      const float ka = bubble_ka_, kd = b.kdec, gl = b.gl, gr = b.gr;
+      for (size_t k = 0; k < len; k++) {
+        att += (1.0f - att) * ka;
+        dec *= kd;
+        float s = o.Process() * att * dec;
+        l[k] += s * gl;
+        r[k] += s * gr;
+      }
+      b.osc = o;
+      b.att = att;
+      b.dec = dec;
+      if (dec < 0.0005f) b.on = false;
+    }
     for (size_t k = 0; k < len; k++) {
       float fade = fader_.Process();
       out_l[k] += l[k] * fade;
@@ -441,7 +488,73 @@ class Pad {
     float zl1, zl2, zr1, zr2;
   };
 
+  // A big bubble: a soft sine "bloop" that glides up into its note and dies
+  // away in about a quarter of a second.
+  struct Bubble {
+    dsp::SineOsc osc;
+    float inc, target_inc;  // gliding phase increment
+    float att, dec, kdec;   // onset and decay envelopes
+    float gl, gr;           // level and pan
+    bool on;
+  };
+  static const int kBubbles = 3;
+
+  void SpawnBubble() {
+    static const int kSteps[] = {0, 7, 12, 14, 19, 24};  // root, fifth, octave, ninth, ...
+    int step = stream_step_ > 5 ? 5 : stream_step_;
+    int slot = 0;  // a free slot, else the quietest one
+    for (int j = 0; j < kBubbles; j++) {
+      if (!bubbles_[j].on) { slot = j; break; }
+      if (bubbles_[j].dec < bubbles_[slot].dec) slot = j;
+    }
+    Bubble& b = bubbles_[slot];
+    float f = dsp::mtof((float)(bubble_root_ + kSteps[step]));
+    b.target_inc = f / sr_ * 4294967296.0f;
+    b.inc = b.target_inc * 0.78f;  // starts lower and glides up
+    b.osc.inc = (uint32_t)b.inc;
+    b.osc.phase = 0;
+    b.att = 0.0f;
+    b.dec = 1.0f;
+    // lower bubbles are bigger and ring a little longer
+    float tau = (0.05f + 0.05f * bubble_rng_.Uni()) * (1.0f + 0.6f * (5 - step) / 5.0f);
+    b.kdec = expf(-1.0f / (tau * sr_));
+    float amp = bubble_amp_ * (0.6f + 0.4f * bubble_rng_.Uni());
+    float pan = 0.2f + 0.6f * bubble_rng_.Uni();
+    b.gl = amp * sqrtf(1.0f - pan);
+    b.gr = amp * sqrtf(pan);
+    b.on = true;
+  }
+
+  void UpdateBubbles() {
+    const float dt = kCtrlRate / sr_;
+    if (stream_left_ > 0) {
+      stream_timer_ -= dt;
+      if (stream_timer_ <= 0.0f) {
+        SpawnBubble();
+        stream_left_--;
+        stream_step_ += bubble_rng_.Uni() < 0.3f ? 2 : 1;
+        stream_timer_ = 0.16f + 0.34f * bubble_rng_.Uni();
+      }
+    } else {
+      bubble_timer_ -= dt;
+      if (bubble_timer_ <= 0.0f) {
+        stream_left_ = 3 + (int)(bubble_rng_.Next() % 3u);  // 3..5 bubbles
+        stream_step_ = (int)(bubble_rng_.Next() % 2u);
+        stream_timer_ = 0.0f;
+        bubble_timer_ = 60.0f / bubble_rate_ * (0.5f + bubble_rng_.Uni());
+      }
+    }
+    const float glide = 1.0f - expf(-dt / 0.03f);
+    for (int j = 0; j < kBubbles; j++) {
+      Bubble& b = bubbles_[j];
+      if (!b.on) continue;
+      b.inc += (b.target_inc - b.inc) * glide;
+      b.osc.inc = (uint32_t)b.inc;
+    }
+  }
+
   void UpdateControl() {
+    if (bubble_rate_ > 0.0f) UpdateBubbles();
     // wave-like resonance: centre position in octaves
     float centre = 0.0f;
     if (sweep_k_ > 0.0f) {
@@ -493,4 +606,8 @@ class Pad {
   float nl1_, nl2_, nr1_, nr2_;            // input history of the two noise sources
   int ctrl_counter_;
   float release_, attack_;
+  dsp::Random bubble_rng_;
+  float bubble_rate_, bubble_amp_, bubble_ka_, bubble_timer_, stream_timer_;
+  int bubble_root_, stream_left_, stream_step_;
+  Bubble bubbles_[kBubbles];
 };
