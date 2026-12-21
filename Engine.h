@@ -3,11 +3,12 @@
 // reverb -> master. The UI only posts commands; the audio callback applies
 // them at the start of the next block.
 //
-// CPU budget per sample at 48 kHz (Daisy Seed, 480 MHz = 10,000 cycles):
-//   pads:   ~20 partials x 2 sine oscillators x ~15 cycles = ~600 per sounding pad
-//           (at most two pads sound at once, see HandleCommand)
-//   reverb: ~600 (8 modulated delay lines, diffusion, 2 pitch shifters)
-//   -> roughly 20-25 % load in the worst case.
+// CPU budget per sample at 48 kHz (Daisy Seed at 480 MHz = 10,000 cycles):
+//   pads:   up to 32 partials (sine pairs and breath bands), computed in short
+//           runs per voice; at most two pads sound at once (see HandleCommand)
+//   reverb: 8 modulated delay lines in AXI RAM, diffusion, 2 pitch shifters
+// The pads' state and the sine table live in DTCM (see InfinityDrone.ino and
+// DSP.h), so the reverb's memory traffic can't push them out of the cache.
 #include "Pad.h"
 #include "ShimmerReverb.h"
 

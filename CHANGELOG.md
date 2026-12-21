@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Crossfades between big pads overloaded the Daisy (crackling, hissing, a sluggish display). Now the pads' state and the sine table live in the fast DTCM memory and the reverb's delay lines in the internal RAM instead of the slow external SDRAM; the sine table is bigger, so it needs no interpolation; each voice is computed for a short run of samples at a time; and the core runs at 480 instead of 400 MHz. The sound is unchanged.
+- With `SHOW_CPU_LOAD` the audio CPU load is now also shown small in the corner of the display.
+
+### Sound
+- `WARM` is steadier and no longer wobbles: much less pitch drift, shallower and slower beating in the bass, and a calmer reverb modulation.
+- `WARM` sounds much closer to the reference pad and less like an organ: every tone is now a small ensemble of slightly detuned voices instead of one pure sine, and the balance of all tones was matched to the reference, so the mids and highs are fuller and the bass no longer dominates.
+- `WARM` is breathier, softer at the top and wider: a fast, fine pitch flutter smears every tone into a soft band like in the reference, a quiet breath under the upper tones (shaped like the reference's, so it adds air without hiss) takes away the organ-like purity, the bass is spread wider and the reverb has a little more shimmer.
+- `WARM` shimmers: its high overtones flare up now and then and fade back like in the reference, and the mids are a little less present.
+
 ## v1.0.0 – 2026-12-21
 
 The first real release. The pedal now plays four finished pads in every key, with smooth key changes and a display that shows what is playing and what comes next.

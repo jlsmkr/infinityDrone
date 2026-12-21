@@ -36,7 +36,7 @@ Keys run from C# to C and are written as on lead sheets (Db, Eb, F#, Ab, Bb).
 ## What you need
 
 ### Daisy Seed
-The __Daisy Seed__ is the core of this project. It has a powerful processor for audio and is pretty affordable. Get the version with 65 MB SDRAM (the one with the extra chip) – the reverb needs it. If you live in North America, you can get it here: https://electro-smith.com/products/daisy-seed. In Europe, try https://www.electrokit.com/en/electrosmith-daisy-seed-embedded-dsp-platform.
+The __Daisy Seed__ is the core of this project. It has a powerful processor for audio and is pretty affordable. Any version works; the sketch doesn't use the extra SDRAM. If you live in North America, you can get it here: https://electro-smith.com/products/daisy-seed. In Europe, try https://www.electrokit.com/en/electrosmith-daisy-seed-embedded-dsp-platform.
 
 ### Display
 We are using this one: https://www.otronic.nl/en/24-inch-oled-display-128x64-i2c-ssd1309-33v.html. Any 128x64 OLED with I2C and an SSD1306 or SSD1309 controller should work. The code expects the I2C address `0x3C`.
@@ -125,7 +125,7 @@ Each file plays A, D and E and then stops, so you hear the key changes and the r
 | `InfinityDrone.ino` | Buttons, display and the audio callback |
 | `Engine.h` | Three sound slots for smooth crossfades, the reverb, the master output |
 | `Pad.h` | One sound: its sine pairs, the random movement, the fade, and the voicing per key |
-| `ShimmerReverb.h` | Reverb and shimmer (the buffers live in the SDRAM) |
+| `ShimmerReverb.h` | Reverb and shimmer |
 | `DSP.h` | Small building blocks: sine oscillator, random wander, delay lines |
 | `Presets.cpp` | The four sounds – this is the place to start if you want to make your own |
 | `tools/` | Render tools for the computer and a small test sketch for the display |

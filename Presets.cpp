@@ -18,39 +18,70 @@
 //   HALO  choir "aah": vowel-shaped harmonics, ensemble of many voices
 
 const PadPreset PRESETS[] = {
-  // Modelled on the reference worship pad in A: levels, beating speeds and
-  // depths, stereo width and attack were measured from the recording. Then
-  // tuned by ear: the ninths quieter, the overtones that rubbed against them
-  // (F#, G#) removed, the upper tones a bit softer, wider and more reverb.
+  // Modelled on the reference worship pad in A. Each tone is a small
+  // ensemble of slightly detuned voices (like in the reference) instead of
+  // one pure sine, which sounded like an organ pipe. The level of every tone
+  // was matched to the reference, the C#6 overtone included. A fast, fine
+  // pitch flutter on every oscillator smears each tone into a soft band as
+  // wide as in the reference. Above about 1 kHz the reference is not purely
+  // tonal: a soft breath lies under the tones and falls off steeply towards
+  // the top. Six wide, twice-filtered breath bands on the chord tones copy
+  // that shape (matched to the reference within a few dB up to 10 kHz), so
+  // there is air but no hiss. The high overtones (B6, C#7, E7, A7) are not
+  // steady: like in the reference they flare up now and then and fade back,
+  // which gives the subtle shimmer. Kept steady on purpose otherwise: little
+  // slow drift, shallow slow beating in the bass and a calm reverb, so the
+  // pad does not wobble.
   {
     .name = "WARM",
     .partials = {
-      {-24, 1,    1.5f, 0.59f, 0.65f, 0.70f},  // A2
-      {-17, 1,   -7.8f, 0.21f, 0.50f, 0.75f},  // E3
-      {-12, 1,  -11.6f, 0.70f, 0.56f, 0.80f},  // A3
-      { -5, 1,  -10.1f, 0.37f, 0.40f, 0.90f},  // E4
-      {  0, 1,  -10.5f, 0.50f, 0.32f, 0.95f},  // A4
-      {  2, 1,  -24.0f, 0.74f, 0.14f, 0.95f},  // B4
-      {  7, 1,  -14.0f, 0.90f, 0.24f, 1.00f},  // E5
-      { 12, 1,  -13.9f, 0.85f, 0.22f, 1.00f},  // A5
-      { 14, 1,  -24.1f, 1.28f, 0.14f, 1.00f},  // B5
-      { 19, 1,  -19.1f, 0.73f, 0.18f, 1.00f},  // E6
-      { 24, 1,  -24.9f, 0.34f, 0.10f, 1.00f},  // A6
-      {-12, 5,  -31.8f, 0.60f, 0.20f, 1.00f},  // C#6 (5th harmonic of A3)
-      {  7, 3,  -34.0f, 0.60f, 0.20f, 1.00f},  // B6  (3rd harmonic of E5)
-      {  0, 5,  -39.5f, 0.60f, 0.20f, 1.00f},  // C#7 (5th harmonic of A4)
-      { 12, 3,  -33.7f, 0.60f, 0.20f, 1.00f},  // E7  (3rd harmonic of A5)
-      { 12, 4,  -39.8f, 0.60f, 0.20f, 1.00f},  // A7  (4th harmonic of A5)
+      {-24, 1,   -2.1f, 0.35f, 0.35f, 1.00f,   0.0f, 0.0f},  // A2
+      {-17, 1,   -3.5f, 0.21f, 0.30f, 1.00f,   0.0f, 0.0f},  // E3
+      {-12, 1,  -11.9f, 0.45f, 0.32f, 1.00f,   0.0f, 0.0f},  // A3
+      { -5, 1,  -13.7f, 0.23f, 0.25f, 1.00f,  -4.8f, 0.0f},  // E4 (low)
+      { -5, 1,  -13.7f, 0.31f, 0.25f, 1.00f,   4.8f, 0.0f},  // E4 (high)
+      {  0, 1,  -17.6f, 0.27f, 0.25f, 1.00f,  -4.8f, 0.0f},  // A4 (low)
+      {  0, 1,  -17.6f, 0.37f, 0.25f, 1.00f,   4.8f, 0.0f},  // A4 (high)
+      {  2, 1,  -21.7f, 0.40f, 0.08f, 0.95f,   0.0f, 0.0f},  // B4
+      {  7, 1,  -20.7f, 0.21f, 0.25f, 1.00f,  -8.0f, 0.0f},  // E5 (low)
+      {  7, 1,  -20.7f, 0.27f, 0.25f, 1.00f,   0.0f, 0.0f},  // E5 (mid)
+      {  7, 1,  -20.7f, 0.33f, 0.25f, 1.00f,   8.0f, 0.0f},  // E5 (high)
+      { 12, 1,  -19.1f, 0.19f, 0.25f, 1.00f,  -8.0f, 0.0f},  // A5 (low)
+      { 12, 1,  -19.1f, 0.29f, 0.25f, 1.00f,   0.0f, 0.0f},  // A5 (mid)
+      { 12, 1,  -19.1f, 0.36f, 0.25f, 1.00f,   8.0f, 0.0f},  // A5 (high)
+      { 14, 1,  -22.3f, 0.23f, 0.25f, 1.00f,  -4.8f, 0.0f},  // B5 (low)
+      { 14, 1,  -22.3f, 0.31f, 0.25f, 1.00f,   4.8f, 0.0f},  // B5 (high)
+      { 19, 1,  -22.7f, 0.22f, 0.25f, 1.00f,  -8.0f, 0.0f},  // E6 (low)
+      { 19, 1,  -22.7f, 0.28f, 0.25f, 1.00f,   0.0f, 0.0f},  // E6 (mid)
+      { 19, 1,  -22.7f, 0.35f, 0.25f, 1.00f,   8.0f, 0.0f},  // E6 (high)
+      { 24, 1,  -22.7f, 0.24f, 0.25f, 1.00f,  -4.8f, 0.0f},  // A6 (low)
+      { 24, 1,  -22.7f, 0.33f, 0.25f, 1.00f,   4.8f, 0.0f},  // A6 (high)
+      {-12, 5,  -31.4f, 0.30f, 0.05f, 1.00f,   0.0f, 0.0f},  // C#6 (5th harmonic of A3)
+      {  7, 3,  -24.5f, 0.30f, 0.05f, 1.00f,   0.0f, 0.0f, 18.0f},  // B6  (3rd harmonic of E5), sparkles
+      { 12, 3,  -16.5f, 0.30f, 0.05f, 1.00f,   0.0f, 0.0f, 18.0f},  // E7  (3rd harmonic of A5), sparkles
+      { 12, 4,  -25.5f, 0.30f, 0.05f, 1.00f,   0.0f, 0.0f, 18.0f},  // A7  (4th harmonic of A5), sparkles
+      {  0, 1,  -34.6f, 0.00f, 0.00f, 1.00f,   0.0f, 200.0f},  // A4 breath
+      {  7, 1,  -41.3f, 0.00f, 0.00f, 1.00f,   0.0f, 200.0f},  // E5 breath
+      { 12, 1,  -23.9f, 0.00f, 0.00f, 1.00f,   0.0f, 250.0f},  // A5 breath
+      { 19, 1,  -29.5f, 0.00f, 0.00f, 1.00f,   0.0f, 300.0f},  // E6 breath
+      { 24, 1,  -26.8f, 0.00f, 0.00f, 1.00f,   0.0f, 350.0f},  // A6 breath
+      { 31, 1,  -33.0f, 0.00f, 0.00f, 1.00f,   0.0f, 450.0f},  // E7 breath
+      {  0, 5,  -23.5f, 0.30f, 0.05f, 1.00f,   0.0f, 0.0f, 18.0f},  // C#7 (5th harmonic of A4), sparkles
     },
-    .partial_count = 16,
-    .wander_db = 1.5f,
-    .wander_rate = 0.10f,
-    .drift_cents = 4.0f,
+    .partial_count = 32,
+    .wander_db = 1.0f,
+    .wander_rate = 0.06f,
+    .drift_cents = 1.0f,
     .attack = 7.0f,
     .release = 5.0f,
     .reverb_time = 20.0f,
     .reverb_mix = 0.75f,
-    .shimmer = 0.10f,
+    .shimmer = 0.25f,
+    .reverb_mod_depth = 50.0f,
+    .reverb_mod_rate = 0.40f,
+    .jitter_cents = 35.0f,
+    .jitter_rate = 14.0f,
+    .smooth_breath = true,
   },
   // Light, airy shimmer pad: thin at the bottom (just a quiet root and
   // fifth), an ensemble core of octaves and fifths around A4, each as two

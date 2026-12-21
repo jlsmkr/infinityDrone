@@ -23,6 +23,8 @@ struct Partial {
   float detune_cents; // detune of the whole pair (for ensemble-like spreads), default 0
   float breath_cents; // > 0: instead of the sine pair, a band of soft noise this wide
                       // (in cents) around the note: breathy, airy, not organ-like
+  float twinkle_db;   // > 0: the partial flares up now and then and fades back, by up
+                      // to this many dB (sparkling shimmer tones), default 0
 };
 
 struct PadPreset {
@@ -48,6 +50,11 @@ struct PadPreset {
   float reverb_mod_depth;  // reverb smear in samples, 0 = default (140); less for high, pure pads
   float reverb_mod_rate;   // ...and its speed in Hz, 0 = default (0.55)
   bool close_voicing;      // allow whole steps low down (clusters smeared by the reverb)
+  float jitter_cents;      // fast random pitch flutter per oscillator (+- cents): turns each
+                           // tone into a soft, breathy band without any noise; 0 = off
+  float jitter_rate;       // ...how fast (Hz) at A2, faster higher up; 0 = default (16)
+  bool smooth_breath;      // breath bands through two filter stages: they fall off twice as
+                           // steeply, so no hiss is left high up around them
 };
 
 // ---- Voicing: keep the pad in the same register in every key ----
@@ -236,8 +243,24 @@ class Pad {
       v.drift_depth = p->drift_cents * 0.000578f;  // cents -> ratio
       v.level_wander.Init(rng_, p->wander_rate * (0.6f + 0.8f * rng_.Uni()), ctrl_rate);
       v.pitch_wander.Init(rng_, 0.08f + 0.08f * rng_.Uni(), ctrl_rate);
+      // fast flutter, separate for both oscillators of the pair (they sit on
+      // opposite sides, so this also widens the stereo image)
+      // Rate and depth are given for A2 (110 Hz). Higher tones flutter faster
+      // and a little less deep, so every tone gets a band of about the same
+      // width in cents, like the voices of a big string or synth ensemble.
+      v.jitter_depth = 0.0f;
+      if (p->jitter_cents > 0.0f) {
+        float rel = freq / 110.0f;
+        v.jitter_depth = p->jitter_cents * 0.000578f * powf(rel, -0.15f);
+        float jr = (p->jitter_rate > 0.0f ? p->jitter_rate : 16.0f) * powf(rel, 0.6f);
+        v.jitter_a.Init(rng_, jr * (0.7f + 0.6f * rng_.Uni()), ctrl_rate);
+        v.jitter_b.Init(rng_, jr * (0.7f + 0.6f * rng_.Uni()), ctrl_rate);
+      }
       v.ga_l = v.ga_r = v.gb_l = v.gb_r = 0.0f;
       v.octave = log2f(freq);
+      // sparkle: a slow random swell, mostly quiet, now and then up to full level
+      v.twinkle = src.twinkle_db > 0.0f ? src.twinkle_db * 0.115129f : 0.0f;  // dB -> ln
+      if (v.twinkle > 0.0f) v.twinkle_wander.Init(rng_, 0.35f + 0.3f * rng_.Uni(), ctrl_rate);
 
       if (src.breath_cents > 0.0f) {
         // band of noise instead of the sine pair (RBJ band-pass, 0 dB peak)
@@ -248,14 +271,17 @@ class Pad {
         v.bp_b0 = alpha / a0;
         v.bp_a1 = -2.0f * cosf(w0) / a0;
         v.bp_a2 = (1.0f - alpha) / a0;
-        // power gain for white noise: exactly alpha / (1 + alpha) = b0 for this filter
-        float power = v.bp_b0;
+        // power gain for white noise: exactly alpha / (1 + alpha) = b0 for this filter;
+        // two stages in a row (smooth_breath) have about half that power
+        v.two_stage = p->smooth_breath;
+        float power = v.two_stage ? v.bp_b0 * 0.5f : v.bp_b0;
         // same loudness as the sine pair would have: rms = gain * level / sqrt(2)
         float amp = kPartialGain * level * voicing_gain * 0.70710678f / sqrtf(power > 1e-12f ? power : 1e-12f);
         v.amp_a = v.amp_b = amp;
         v.pan_al = v.pan_br = 1.0f;  // left noise left, right noise right: fully wide
         v.pan_ar = v.pan_bl = 0.0f;
         v.yl1 = v.yl2 = v.yr1 = v.yr2 = 0.0f;
+        v.zl1 = v.zl2 = v.zr1 = v.zr2 = 0.0f;
         noise_idx_[n_noise_++] = i;
       } else {
         sine_idx_[n_sine_++] = i;
@@ -297,44 +323,101 @@ class Pad {
   bool Silent() const { return fader_.Silent(); }
   float Level() const { return fader_.level; }
 
+  // Renders in short runs between two control updates (at most kCtrlRate
+  // samples). Within a run every voice is computed for the whole run at once,
+  // so its phases, gains and filter states stay in CPU registers instead of
+  // being loaded and stored for every sample. The result is the same as
+  // computing sample by sample, but it needs about half the CPU, which
+  // matters during a crossfade, when two big pads sound at once.
   void Process(float* out_l, float* out_r, size_t size) {
     if (fader_.Silent()) return;
-    for (size_t n = 0; n < size; n++) {
+    size_t n = 0;
+    while (n < size) {
       if (--ctrl_counter_ <= 0) {
         ctrl_counter_ = kCtrlRate;
         UpdateControl();
       }
-      float l = 0.0f, r = 0.0f;
-      for (int k = 0; k < n_sine_; k++) {
-        Voice& v = voices_[sine_idx_[k]];
-        float a = v.a.Process();
-        float b = v.b.Process();
-        l += a * v.ga_l + b * v.gb_l;
-        r += a * v.ga_r + b * v.gb_r;
-      }
-      if (n_noise_ > 0) {
-        // two independent white noises (unit variance) through each voice's band-pass
-        float xl = noise_rng_.Bi() * 1.7320508f, xr = noise_rng_.Bi() * 1.7320508f;
-        float dl = xl - nl2_, dr = xr - nr2_;
-        nl2_ = nl1_; nl1_ = xl;
-        nr2_ = nr1_; nr1_ = xr;
-        for (int k = 0; k < n_noise_; k++) {
-          Voice& v = voices_[noise_idx_[k]];
-          float yl = v.bp_b0 * dl - v.bp_a1 * v.yl1 - v.bp_a2 * v.yl2;
-          float yr = v.bp_b0 * dr - v.bp_a1 * v.yr1 - v.bp_a2 * v.yr2;
-          v.yl2 = v.yl1; v.yl1 = yl;
-          v.yr2 = v.yr1; v.yr1 = yr;
-          l += yl * v.ga_l;
-          r += yr * v.gb_r;
-        }
-      }
-      float fade = fader_.Process();
-      out_l[n] += l * fade;
-      out_r[n] += r * fade;
+      // the next ctrl_counter_ samples need no control update
+      size_t len = size - n;
+      if (len > (size_t)ctrl_counter_) len = (size_t)ctrl_counter_;
+      ctrl_counter_ -= (int)len - 1;
+      RenderRun(out_l + n, out_r + n, len);
+      n += len;
     }
   }
 
  private:
+  void RenderRun(float* out_l, float* out_r, size_t len) {
+    float l[kCtrlRate], r[kCtrlRate];
+    for (size_t k = 0; k < len; k++) l[k] = r[k] = 0.0f;
+    for (int i = 0; i < n_sine_; i++) {
+      Voice& v = voices_[sine_idx_[i]];
+      dsp::SineOsc a = v.a, b = v.b;
+      const float ga_l = v.ga_l, ga_r = v.ga_r, gb_l = v.gb_l, gb_r = v.gb_r;
+      #pragma GCC unroll 4
+      for (size_t k = 0; k < len; k++) {
+        float sa = a.Process();
+        float sb = b.Process();
+        l[k] += sa * ga_l + sb * gb_l;
+        r[k] += sa * ga_r + sb * gb_r;
+      }
+      v.a = a;
+      v.b = b;
+    }
+    if (n_noise_ > 0) {
+      // two independent white noises (unit variance), the same for every
+      // breath voice; each voice's band-pass only needs x[n] - x[n-2]
+      float dl[kCtrlRate], dr[kCtrlRate];
+      for (size_t k = 0; k < len; k++) {
+        float xl = noise_rng_.Bi() * 1.7320508f, xr = noise_rng_.Bi() * 1.7320508f;
+        dl[k] = xl - nl2_;
+        dr[k] = xr - nr2_;
+        nl2_ = nl1_; nl1_ = xl;
+        nr2_ = nr1_; nr1_ = xr;
+      }
+      for (int i = 0; i < n_noise_; i++) {
+        Voice& v = voices_[noise_idx_[i]];
+        const float b0 = v.bp_b0, a1 = v.bp_a1, a2 = v.bp_a2;
+        const float gl = v.ga_l, gr = v.gb_r;
+        float yl1 = v.yl1, yl2 = v.yl2, yr1 = v.yr1, yr2 = v.yr2;
+        if (v.two_stage) {
+          float zl1 = v.zl1, zl2 = v.zl2, zr1 = v.zr1, zr2 = v.zr2;
+          #pragma GCC unroll 4
+          for (size_t k = 0; k < len; k++) {
+            float yl = b0 * dl[k] - a1 * yl1 - a2 * yl2;
+            float yr = b0 * dr[k] - a1 * yr1 - a2 * yr2;
+            float el = yl - yl2, er = yr - yr2;  // input difference for stage 2
+            yl2 = yl1; yl1 = yl;
+            yr2 = yr1; yr1 = yr;
+            float zl = b0 * el - a1 * zl1 - a2 * zl2;
+            float zr = b0 * er - a1 * zr1 - a2 * zr2;
+            zl2 = zl1; zl1 = zl;
+            zr2 = zr1; zr1 = zr;
+            l[k] += zl * gl;
+            r[k] += zr * gr;
+          }
+          v.zl1 = zl1; v.zl2 = zl2; v.zr1 = zr1; v.zr2 = zr2;
+        } else {
+          #pragma GCC unroll 4
+          for (size_t k = 0; k < len; k++) {
+            float yl = b0 * dl[k] - a1 * yl1 - a2 * yl2;
+            float yr = b0 * dr[k] - a1 * yr1 - a2 * yr2;
+            yl2 = yl1; yl1 = yl;
+            yr2 = yr1; yr1 = yr;
+            l[k] += yl * gl;
+            r[k] += yr * gr;
+          }
+        }
+        v.yl1 = yl1; v.yl2 = yl2; v.yr1 = yr1; v.yr2 = yr2;
+      }
+    }
+    for (size_t k = 0; k < len; k++) {
+      float fade = fader_.Process();
+      out_l[k] += l[k] * fade;
+      out_r[k] += r[k] * fade;
+    }
+  }
+
   static const int kCtrlRate = 32;  // control updates every 32 samples
   static constexpr float kPartialGain = 0.19f;  // headroom: ~20 partials add up
 
@@ -347,9 +430,15 @@ class Pad {
     float wander_depth, drift_depth;
     float octave;                    // log2 of the frequency, for the sweep
     dsp::Wander level_wander, pitch_wander;
+    float jitter_depth;
+    dsp::Wander jitter_a, jitter_b;
+    float twinkle;                   // sparkle depth (ln units), 0 = off
+    dsp::Wander twinkle_wander;
     // breath voices: band-pass filter (constant peak gain) and its state, L and R
     float bp_b0, bp_a1, bp_a2;
     float yl1, yl2, yr1, yr2;
+    bool two_stage;                  // second filter stage (smooth_breath)
+    float zl1, zl2, zr1, zr2;
   };
 
   void UpdateControl() {
@@ -366,6 +455,10 @@ class Pad {
     for (int i = 0; i < count_; i++) {
       Voice& v = voices_[i];
       float g = 1.0f + v.wander_depth * v.level_wander.Process(rng_);
+      if (v.twinkle > 0.0f) {
+        float t = v.twinkle_wander.Process(rng_);  // about -1..1
+        g *= expf(v.twinkle * (t - 1.0f));         // -twinkle*2 .. 0 dB
+      }
       if (sweep_k_ > 0.0f) {
         float x = (v.octave - centre) * (1.0f / 0.6f);  // ~1 octave wide bump
         g *= (1.0f + sweep_k_ / (1.0f + x * x)) / (1.0f + sweep_k_ * 0.35f);
@@ -377,8 +470,13 @@ class Pad {
       v.gb_r = gb * v.pan_br;
       // slow pitch drift: widens each partial a little, like a gentle chorus
       float drift = (1.0f + v.drift_depth * v.pitch_wander.Process(rng_)) * sway;
-      v.a.inc = (uint32_t)(v.base_a * drift);
-      v.b.inc = (uint32_t)(v.base_b * drift);
+      float drift_a = drift, drift_b = drift;
+      if (v.jitter_depth > 0.0f) {
+        drift_a *= 1.0f + v.jitter_depth * v.jitter_a.Process(rng_);
+        drift_b *= 1.0f + v.jitter_depth * v.jitter_b.Process(rng_);
+      }
+      v.a.inc = (uint32_t)(v.base_a * drift_a);
+      v.b.inc = (uint32_t)(v.base_b * drift_b);
     }
   }
 

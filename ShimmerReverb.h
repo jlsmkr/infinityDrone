@@ -11,7 +11,8 @@
 // pass detunes the tail a little more, so sustained notes get smeared into a
 // wide, soft carpet - the sound of the big modulated reverbs used on worship pads.
 // Damping and low cut inside the loop keep it dark and never muddy.
-// The large buffers live in ReverbMemory, which the sketch puts into SDRAM.
+// The large buffers live in ReverbMemory, which the sketch puts into the
+// internal AXI RAM (fast; it used to be the external SDRAM).
 #include "DSP.h"
 
 struct ReverbMemory {

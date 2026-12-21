@@ -4,12 +4,14 @@
 #include "Adafruit_SSD1306.h"
 #include "Engine.h"
 #include "Presets.h"
+#include <new>
 
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 #define OLED_ADDR 0x3C
 
-// 1: print the audio CPU load to the serial monitor every 2 s (115200 baud)
+// 1: show the audio CPU load (peak of the last 2 s) small in the bottom left
+// corner of the display and print it to the serial port (115200 baud)
 #define SHOW_CPU_LOAD 1
 
 #define SDA_PIN 12
@@ -28,12 +30,23 @@ int active_pad = 0;
 // Spelled as on worship lead sheets: flats rather than sharps (except F#)
 const char* NOTE_NAMES[] = {"C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 
-static Engine engine;                          // small, fast state in internal RAM
-static ReverbMemory reverb_memory DSY_SDRAM_BSS;  // ~400 KB of delay lines in SDRAM
+// The engine (all pads and the reverb's small state, ~50 KB) lives in DTCM:
+// 128 KB of zero-wait RAM next to the core that the linker script leaves
+// unused. In normal RAM it sits behind a 16 KB data cache, which the reverb
+// keeps filling with SDRAM data, so with big pads most accesses missed and a
+// crossfade overloaded the CPU. The sine table takes the first 64 KB (DSP.h).
+static_assert(sizeof(float) * (dsp::kSineSize + 1) <= 0x10400, "the sine table overlaps the engine");
+static Engine& engine = *reinterpret_cast<Engine*>(0x20010400u);
+static_assert(sizeof(Engine) <= 0x20000 - 0x10400, "the engine does not fit into DTCM");
+// The reverb's 400 KB of delay lines live in the internal AXI RAM, which
+// became free when the engine moved to DTCM: much faster than the external
+// SDRAM, where every cache miss costs many cycles.
+static ReverbMemory reverb_memory;
 
 Switch start_button, stop_button, set_button, prev_button, next_button;
 
 volatile float cpu_load = 0.0f, cpu_peak = 0.0f;
+float shown_cpu_peak = 0.0f;  // what the display shows
 
 void AudioCallback(float **in, float **out, size_t size) {
 #if SHOW_CPU_LOAD
@@ -41,8 +54,8 @@ void AudioCallback(float **in, float **out, size_t size) {
 #endif
   engine.Process(out[0], out[1], size);
 #if SHOW_CPU_LOAD
-  // share of the time available for this block (480 MHz core clock)
-  float load = (float)(DWT->CYCCNT - start) / ((float)size * (480000000.0f / sr));
+  // share of the time available for this block
+  float load = (float)(DWT->CYCCNT - start) / ((float)size * ((float)SystemCoreClock / sr));
   cpu_load += (load - cpu_load) * 0.01f;
   if (load > cpu_peak) cpu_peak = load;
 #endif
@@ -86,6 +99,13 @@ void drawUi() {
   drawCentered(NOTE_NAMES[next_midi % 12], 3, mid_x, split_y, SCREEN_WIDTH - mid_x, SCREEN_HEIGHT - split_y);
   display.setTextColor(SSD1306_WHITE);
 
+#if SHOW_CPU_LOAD
+  display.setTextSize(1);
+  display.setCursor(0, 56);
+  display.print((int)(shown_cpu_peak * 100.0f + 0.5f));
+  display.print("%");
+#endif
+
   display.display();
 }
 
@@ -99,6 +119,79 @@ void SwitchPad() {
   is_stopped = false;
   is_fading = false;
   drawUi();
+}
+
+// Run the core at 480 MHz instead of the 400 MHz the Arduino core picks for
+// the Daisy Seed (480 MHz is libDaisy's default). Same as the core's own
+// SystemClock_Config, only PLL1 N = 240 and 4 flash wait states; audio
+// (PLL3), SDRAM (PLL2) and the buses stay as they were.
+extern "C" void SystemClock_Config(void) {
+  RCC_OscInitTypeDef RCC_OscInitStruct = {};
+  RCC_ClkInitTypeDef RCC_ClkInitStruct = {};
+  RCC_PeriphCLKInitTypeDef PeriphClkInitStruct = {};
+
+  HAL_PWREx_ConfigSupply(PWR_LDO_SUPPLY);
+  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE0);
+  while (!__HAL_PWR_GET_FLAG(PWR_FLAG_VOSRDY)) {}
+  __HAL_RCC_PLL_PLLSOURCE_CONFIG(RCC_PLLSOURCE_HSE);
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI48 | RCC_OSCILLATORTYPE_HSE;
+  RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  RCC_OscInitStruct.HSI48State = RCC_HSI48_ON;
+  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL.PLLM = 4;
+  RCC_OscInitStruct.PLL.PLLN = 240;  // 480 MHz
+  RCC_OscInitStruct.PLL.PLLP = 2;
+  RCC_OscInitStruct.PLL.PLLQ = 5;
+  RCC_OscInitStruct.PLL.PLLR = 2;
+  RCC_OscInitStruct.PLL.PLLRGE = RCC_PLL1VCIRANGE_2;
+  RCC_OscInitStruct.PLL.PLLVCOSEL = RCC_PLL1VCOWIDE;
+  RCC_OscInitStruct.PLL.PLLFRACN = 0;
+  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) Error_Handler();
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_PCLK1 |
+                                RCC_CLOCKTYPE_PCLK2 | RCC_CLOCKTYPE_D3PCLK1 | RCC_CLOCKTYPE_D1PCLK1;
+  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+  RCC_ClkInitStruct.SYSCLKDivider = RCC_SYSCLK_DIV1;
+  RCC_ClkInitStruct.AHBCLKDivider = RCC_HCLK_DIV2;
+  RCC_ClkInitStruct.APB3CLKDivider = RCC_APB3_DIV2;
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_APB1_DIV2;
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV2;
+  RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV2;
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK) Error_Handler();
+  PeriphClkInitStruct.PeriphClockSelection =
+    RCC_PERIPHCLK_USART1 | RCC_PERIPHCLK_RNG | RCC_PERIPHCLK_SPI1 | RCC_PERIPHCLK_SAI2 |
+    RCC_PERIPHCLK_SAI1 | RCC_PERIPHCLK_SDMMC | RCC_PERIPHCLK_I2C2 | RCC_PERIPHCLK_ADC |
+    RCC_PERIPHCLK_I2C1 | RCC_PERIPHCLK_USB | RCC_PERIPHCLK_QSPI | RCC_PERIPHCLK_FMC;
+  PeriphClkInitStruct.PLL2.PLL2M = 4;
+  PeriphClkInitStruct.PLL2.PLL2N = 100;
+  PeriphClkInitStruct.PLL2.PLL2P = 8;
+  PeriphClkInitStruct.PLL2.PLL2Q = 10;
+  PeriphClkInitStruct.PLL2.PLL2R = 2;
+  PeriphClkInitStruct.PLL2.PLL2RGE = RCC_PLL2VCIRANGE_2;
+  PeriphClkInitStruct.PLL2.PLL2VCOSEL = RCC_PLL2VCOWIDE;
+  PeriphClkInitStruct.PLL2.PLL2FRACN = 0;
+  PeriphClkInitStruct.PLL3.PLL3M = 6;
+  PeriphClkInitStruct.PLL3.PLL3N = 295;
+  PeriphClkInitStruct.PLL3.PLL3P = 64;
+  PeriphClkInitStruct.PLL3.PLL3Q = 4;
+  PeriphClkInitStruct.PLL3.PLL3R = 32;
+  PeriphClkInitStruct.PLL3.PLL3RGE = RCC_PLL3VCIRANGE_1;
+  PeriphClkInitStruct.PLL3.PLL3VCOSEL = RCC_PLL3VCOWIDE;
+  PeriphClkInitStruct.PLL3.PLL3FRACN = 0;
+  PeriphClkInitStruct.FmcClockSelection = RCC_FMCCLKSOURCE_PLL2;
+  PeriphClkInitStruct.QspiClockSelection = RCC_QSPICLKSOURCE_D1HCLK;
+  PeriphClkInitStruct.SdmmcClockSelection = RCC_SDMMCCLKSOURCE_PLL;
+  PeriphClkInitStruct.Sai1ClockSelection = RCC_SAI1CLKSOURCE_PLL3;
+  PeriphClkInitStruct.Sai23ClockSelection = RCC_SAI23CLKSOURCE_PLL3;
+  PeriphClkInitStruct.Spi123ClockSelection = RCC_SPI123CLKSOURCE_PLL2;
+  PeriphClkInitStruct.Usart234578ClockSelection = RCC_USART234578CLKSOURCE_D2PCLK1;
+  PeriphClkInitStruct.Usart16ClockSelection = RCC_USART16CLKSOURCE_D2PCLK2;
+  PeriphClkInitStruct.I2c123ClockSelection = RCC_I2C123CLKSOURCE_D2PCLK1;
+  PeriphClkInitStruct.I2c4ClockSelection = RCC_I2C4CLKSOURCE_PLL3;
+  PeriphClkInitStruct.UsbClockSelection = RCC_USBCLKSOURCE_HSI48;
+  PeriphClkInitStruct.AdcClockSelection = RCC_ADCCLKSOURCE_PLL3;
+  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK) Error_Handler();
+  HAL_PWREx_EnableUSBVoltageDetector();
 }
 
 void setup() {
@@ -119,6 +212,10 @@ void setup() {
   if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
     while (true); 
   }
+
+  // DTCM is not cleared at boot like normal RAM: start from zeros
+  memset(&engine, 0, sizeof(Engine));
+  new (&engine) Engine();
 
   // init daisy
   DAISY.init(DAISY_SEED, AUDIO_SR_48K);
@@ -194,7 +291,9 @@ void loop() {
     Serial.print(" %  (peak ");
     Serial.print(cpu_peak * 100.0f, 1);
     Serial.println(" %)");
+    shown_cpu_peak = cpu_peak;
     cpu_peak = 0.0f;
+    drawUi();
   }
 #endif
 

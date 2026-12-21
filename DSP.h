@@ -3,8 +3,8 @@
 // offline rendering, see tools/render.cpp).
 //
 // No constructors / default member initializers on purpose: big objects may
-// live in SDRAM, which is neither zeroed nor constructed at boot. Everything
-// is set up explicitly in Init().
+// live in memory that is neither zeroed nor constructed at boot (DTCM, SDRAM).
+// Everything is set up explicitly in Init().
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -36,9 +36,17 @@ inline float softClip(float x) {
 // ---------------------------------------------------------------------------
 // Sine table oscillator: the workhorse of the additive pad. 2048-point table
 // with linear interpolation -> distortion around -100 dB, ~15 cycles/sample.
-constexpr int kSineBits = 11;
+constexpr int kSineBits = 14;  // 16384 entries: no interpolation needed
 constexpr int kSineSize = 1 << kSineBits;
-inline float g_sine_table[kSineSize + 1];  // lives in fast internal RAM
+#if defined(ARDUINO_ARCH_STM32) && defined(STM32H7xx)
+// On the Daisy the table lives in DTCM: zero-wait RAM right next to the core
+// that the data cache can't evict (the reverb streams a lot of SDRAM through
+// that cache). The linker script leaves DTCM unused; the table takes the first
+// 64 KB, the engine sits right after it (see InfinityDrone.ino).
+inline float* const g_sine_table = reinterpret_cast<float*>(0x20000000u);
+#else
+inline float g_sine_table[kSineSize + 1];
+#endif
 
 inline void InitSineTable() {
   for (int i = 0; i <= kSineSize; i++) g_sine_table[i] = sinf(kTwoPi * i / kSineSize);
@@ -48,11 +56,11 @@ struct SineOsc {
   uint32_t phase, inc;  // 32-bit phase accumulator wraps for free
   static uint32_t IncFor(float freq, float sr) { return (uint32_t)(freq / sr * 4294967296.0f); }
   float Process() {
-    uint32_t i = phase >> (32 - kSineBits);
-    float frac = (float)(phase & ((1u << (32 - kSineBits)) - 1)) * (1.0f / (float)(1u << (32 - kSineBits)));
-    float a = g_sine_table[i];
+    // a big table instead of interpolating a small one: half the work per
+    // sample; the error stays about 70 dB below the tone (inaudible)
+    float a = g_sine_table[phase >> (32 - kSineBits)];
     phase += inc;
-    return a + (g_sine_table[i + 1] - a) * frac;
+    return a;
   }
 };
 
@@ -145,7 +153,7 @@ struct Fader {
 };
 
 // ---------------------------------------------------------------------------
-// Delay line on an external power-of-two buffer (so buffers can sit in SDRAM
+// Delay line on an external power-of-two buffer (so buffers can sit in big RAM
 // while the small state stays in fast RAM).
 struct DelayLine {
   float* buf;
