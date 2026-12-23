@@ -151,6 +151,7 @@ Each file plays A, D and E and then stops, so you hear the key changes and the r
 | `DSP.h` | Small building blocks: sine oscillator, random wander, delay lines |
 | `Presets.cpp` | The four sounds – this is the place to start if you want to make your own |
 | `tools/` | Render tools for the computer and a small test sketch for the display |
+| `web/pedal/` | The pedal as a web component: the same sound engine, playable in the browser |
 
 ## Tweaking
 
