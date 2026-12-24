@@ -103,6 +103,20 @@ inline float VoicingGain(const PadPreset* p, int count, const int* shift) {
   return now > 0.0f ? dsp::clampf(sqrtf(home / now), 0.5f, 2.0f) : 1.0f;
 }
 
+// Keys that sit above A push the top tones into the range where the ear is
+// most sensitive (2 - 5 kHz), and the pad gets shrill. So a high tone gets
+// quieter when it is moved up: kHighCutStep dB per semitone, at most
+// kHighCutMax. This starts at 700 Hz and is fully there from 1.8 kHz on.
+// Tones that stay in place or move down are left alone, so A sounds as written.
+static constexpr float kHighCutStep = 1.3f;
+static constexpr float kHighCutMax = 4.5f;
+inline float HighCutGain(float freq, int shift) {
+  if (shift <= 0) return 1.0f;
+  float x = dsp::clampf(log2f(freq / 700.0f) / log2f(1800.0f / 700.0f), 0.0f, 1.0f);
+  float cut = dsp::clampf(kHighCutStep * (float)shift, 0.0f, kHighCutMax);
+  return dsp::dbToGain(-cut * x);
+}
+
 // shift[i] = semitones for partial i when playing in midi_root
 inline void ComputeVoicing(const PadPreset* p, int count, int midi_root, int* shift) {
   int k = midi_root - kHomeKey;
@@ -237,7 +251,7 @@ class Pad {
       v.a.inc = (uint32_t)v.base_a;
       v.b.inc = (uint32_t)v.base_b;
 
-      float level = dsp::dbToGain(src.level_db);
+      float level = dsp::dbToGain(src.level_db) * HighCutGain(freq, shift[i]);
       float depth = dsp::clampf(src.depth, 0.0f, 1.0f);
       // keep the pair's average power equal to the partial's level
       float norm = kPartialGain * level / sqrtf(1.0f + depth * depth) * voicing_gain;
