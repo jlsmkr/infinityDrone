@@ -93,7 +93,6 @@ With Adafruit GFX 2.x the sketch doesn't compile (errors about `BRR`), and with 
 
 Board settings:
 - Board: *Generic STM32H7 Series*, board part number: *Daisy Seed*
-- Optimize: *Faster (-O2)*
 - Upload method: *STM32CubeProgrammer (DFU)*
 - USB support: *CDC (generic 'Serial' supersede U(S)ART)* – for the serial monitor and so that a `.bin` for the web programmer matches what the IDE uploads
 - Optimize: *Faster (-O2)*
