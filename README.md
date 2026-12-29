@@ -29,9 +29,9 @@ There are five foot switches:
 
 Set, Prev and Next only *prepare* the change – nothing happens to the sound until you press Start. That way you can dial in the next key during a song and switch exactly when you want to.
 
-The left half of the display shows the key: its name in the middle of a circle of twelve dots, arranged like the hours of a clock with C at the top. The full dot is the key that is playing. The right half shows the sound as a picture: a sun for `WARM`, rings for `RING`, waves for `DEEP` and gusts for `WIND`. The picture moves while the sound plays.
+The left half of the display shows the key in big letters. The right half shows the sound as a picture: a sun for `WARM`, rings for `RING`, waves for `DEEP` and gusts for `WIND`. The picture moves while the sound plays.
 
-What you prepare lights up as a bright disc, right in its place: the middle of the circle for a new key, the picture for a new sound. So you can see from a distance that a change is waiting for Start. On the circle a ring marks the prepared key, and the full dot stays on the one that is playing. The bar below the picture grows while a sound fades in and shrinks while it fades out; when it is gone, the pedal is silent.
+What you prepare lights up as a bright disc, right in its place: on the left for a new key, on the right for a new sound. So you can see from a distance that a change is waiting for Start. The bar at the bottom grows while a sound fades in and shrinks while it fades out; when it is gone, the pedal is silent.
 
 Keys run from C# to C and are written as on lead sheets (Db, Eb, F#, Ab, Bb).
 
