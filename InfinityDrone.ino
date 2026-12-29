@@ -4,20 +4,21 @@
 #include "Adafruit_SSD1306.h"
 #include "Engine.h"
 #include "Presets.h"
+#include "Screen.h"
 #include <new>
 
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 #define OLED_ADDR 0x3C
 
-// 1: show the audio CPU load (peak of the last 2 s) small in the bottom left
-// corner of the display and print it to the serial port (115200 baud)
+// 1: print the audio CPU load to the serial port (115200 baud)
 #define SHOW_CPU_LOAD 1
 
 #define SDA_PIN 12
 #define SCL_PIN 11
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+Screen screen(display);
 
 const PadPreset* current_config = &PRESETS[0];
 const PadPreset* next_config = &PRESETS[0];
@@ -27,8 +28,9 @@ int next_midi = 69, current_midi = 69;
 bool is_stopped = true;   // Stop was pressed (or nothing played yet)
 bool is_fading = false;   // stopped, but the pad is still fading out
 int active_pad = 0;
-// Spelled as on worship lead sheets: flats rather than sharps (except F#)
-const char* NOTE_NAMES[] = {"C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+
+// The fade the display shows as a bar: in after Start, out after Stop
+uint32_t fade_start = 0, fade_ms = 0;  // fade_ms 0: no bar
 
 // The engine (all pads and the reverb's small state, ~50 KB) lives in DTCM:
 // 128 KB of zero-wait RAM next to the core that the linker script leaves
@@ -46,7 +48,6 @@ static ReverbMemory reverb_memory;
 Switch start_button, stop_button, set_button, prev_button, next_button;
 
 volatile float cpu_load = 0.0f, cpu_peak = 0.0f;
-float shown_cpu_peak = 0.0f;  // what the display shows
 
 void AudioCallback(float **in, float **out, size_t size) {
 #if SHOW_CPU_LOAD
@@ -61,51 +62,23 @@ void AudioCallback(float **in, float **out, size_t size) {
 #endif
 }
 
-// draws text centred in the box (x, y, w, h)
-void drawCentered(const char* text, int size, int x, int y, int w, int h) {
-  int16_t x1, y1;
-  uint16_t tw, th;
-  display.setTextSize(size);
-  display.getTextBounds(text, 0, 0, &x1, &y1, &tw, &th);
-  display.setCursor(x + (w - (int)tw) / 2, y + (h - (int)th) / 2);
-  display.print(text);
+// how far the current fade is: filling up after Start, emptying after Stop
+float fadeBar() {
+  if (fade_ms == 0 || (is_stopped && !is_fading)) return -1.0f;
+  float done = (float)(millis() - fade_start) / (float)fade_ms;
+  if (done > 1.0f) done = 1.0f;
+  return is_stopped ? 1.0f - done : done;
 }
 
-// Left half: what is sounding now. Right half: what Start will play next.
-// The right half is inverted while it differs from what is playing, i.e.
-// while a change is prepared and waits for Start.
+void startFadeBar(float seconds) {
+  fade_start = millis();
+  fade_ms = (uint32_t)(seconds * 1000.0f);
+}
+
 void drawUi() {
-  const int mid_x = 64;
-  const int split_y = 21;
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
-
-  // left: playing pad and key; while fading out "..." instead of the name
-  if (!is_stopped) {
-    drawCentered(current_config->name, 2, 0, 0, mid_x, split_y);
-    drawCentered(NOTE_NAMES[current_midi % 12], 3, 0, split_y, mid_x, SCREEN_HEIGHT - split_y);
-  } else if (is_fading) {
-    drawCentered("...", 2, 0, 0, mid_x, split_y);
-    drawCentered(NOTE_NAMES[current_midi % 12], 3, 0, split_y, mid_x, SCREEN_HEIGHT - split_y);
-  }
-
-  // right: the prepared pad and key
-  bool pending = is_stopped || next_config != current_config || next_midi != current_midi;
-  if (pending) {
-    display.fillRect(mid_x, 0, SCREEN_WIDTH - mid_x, SCREEN_HEIGHT, SSD1306_WHITE);
-    display.setTextColor(SSD1306_BLACK);
-  }
-  drawCentered(next_config->name, 2, mid_x, 0, SCREEN_WIDTH - mid_x, split_y);
-  drawCentered(NOTE_NAMES[next_midi % 12], 3, mid_x, split_y, SCREEN_WIDTH - mid_x, SCREEN_HEIGHT - split_y);
-  display.setTextColor(SSD1306_WHITE);
-
-#if SHOW_CPU_LOAD
-  display.setTextSize(1);
-  display.setCursor(0, 56);
-  display.print((int)(shown_cpu_peak * 100.0f + 0.5f));
-  display.print("%");
-#endif
-
+  bool sounding = !is_stopped || is_fading;
+  screen.Draw({current_config->name, sounding ? current_midi % 12 : -1,
+               next_config->name, next_midi % 12, fadeBar()});
   display.display();
 }
 
@@ -118,6 +91,7 @@ void SwitchPad() {
   current_midi = next_midi;
   is_stopped = false;
   is_fading = false;
+  startFadeBar(current_config->attack);
   drawUi();
 }
 
@@ -254,6 +228,7 @@ void loop() {
     engine.Stop();
     is_stopped = true;
     is_fading = true;
+    startFadeBar(current_config->release);
     drawUi();
   }
   // Set: next pad
@@ -272,9 +247,18 @@ void loop() {
     do_ui_change = true;
   }
 
-  // after Stop: clear the left half once the pad has faded out
+  // after Stop: show STOP once the pad has faded out
   if (is_fading && !engine.Sounding()) {
     is_fading = false;
+    do_ui_change = true;
+  }
+
+  // move the fade bar. Only 4 times a second: sending a picture to the display
+  // takes about 25 ms, and the buttons are not read meanwhile
+  static uint32_t last_bar = 0;
+  if (fade_ms != 0 && millis() - last_bar >= 250) {
+    last_bar = millis();
+    if (millis() - fade_start >= fade_ms) fade_ms = 0;
     do_ui_change = true;
   }
 
@@ -291,9 +275,7 @@ void loop() {
     Serial.print(" %  (peak ");
     Serial.print(cpu_peak * 100.0f, 1);
     Serial.println(" %)");
-    shown_cpu_peak = cpu_peak;
     cpu_peak = 0.0f;
-    drawUi();
   }
 #endif
 

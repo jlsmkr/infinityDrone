@@ -29,7 +29,7 @@ There are five foot switches:
 
 Set, Prev and Next only *prepare* the change – nothing happens to the sound until you press Start. That way you can dial in the next key during a song and switch exactly when you want to.
 
-The display is split in two. The left half shows what is playing right now, the right half what Start will play. While a change is waiting, the right half is inverted, so you can see from a distance that something is prepared. After Stop the left half shows `...` until the sound has faded out.
+The display shows the key in big letters, the sound next to it and a small keyboard below, on which the key that is playing is filled. While a change is waiting, the picture splits: on the left what is playing right now, on the right, inverted, what Start will play. So you can see from a distance that something is prepared. The name of the sound only appears on the right if it changes too, and on the keyboard the prepared key is chequered. A bar shows how far the sound has faded in after Start or out after Stop; when it is silent, the display says `STOP`.
 
 Keys run from C# to C and are written as on lead sheets (Db, Eb, F#, Ab, Bb).
 
@@ -93,6 +93,7 @@ With Adafruit GFX 2.x the sketch doesn't compile (errors about `BRR`), and with 
 
 Board settings:
 - Board: *Generic STM32H7 Series*, board part number: *Daisy Seed*
+- Optimize: *Faster (-O2)*
 - Upload method: *STM32CubeProgrammer (DFU)*
 
 To upload, hold BOOT on the Daisy, press and release RESET, then let go of BOOT. After the upload the Arduino IDE may show the board as disconnected – that's normal, the sketch is running. The LED on the Daisy blinks slowly while everything is fine.
@@ -123,7 +124,9 @@ Each file plays A, D and E and then stops, so you hear the key changes and the r
 
 | File | What's in it |
 |------|--------------|
-| `InfinityDrone.ino` | Buttons, display and the audio callback |
+| `InfinityDrone.ino` | Buttons and the audio callback |
+| `Screen.h` | What the display shows |
+| `KeyGlyphs.h` | The big letters for the keys, drawn for the display |
 | `Engine.h` | Three sound slots for smooth crossfades, the reverb, the master output |
 | `Pad.h` | One sound: its sine pairs, the random movement, the fade, and the voicing per key |
 | `ShimmerReverb.h` | Reverb and shimmer |
@@ -133,7 +136,7 @@ Each file plays A, D and E and then stops, so you hear the key changes and the r
 
 ## Tweaking
 
-The processor load is shown in the bottom left corner of the display (the peak of the last moments) and printed to the serial monitor at 115200 baud. To hide it, set `SHOW_CPU_LOAD` in `InfinityDrone.ino` to 0. A sound uses between 10 and about 55 sine oscillators plus the reverb, and up to three sounds can play at once during a crossfade – so if you build your own presets with many more tones, keep an eye on this. On the Daisy the four pads need about 30 % normally and up to about 60 % while crossfading.
+The processor load is printed to the serial monitor at 115200 baud (the average and the peak of the last 2 seconds). To turn this off, set `SHOW_CPU_LOAD` in `InfinityDrone.ino` to 0. A sound uses between 10 and about 55 sine oscillators plus the reverb, and up to three sounds can play at once during a crossfade – so if you build your own presets with many more tones, keep an eye on this. On the Daisy the four pads need about 30 % normally and up to about 60 % while crossfading.
 
 ## License
 
