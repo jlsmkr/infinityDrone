@@ -31,7 +31,7 @@ Set, Prev and Next only *prepare* the change – nothing happens to the sound un
 
 The left half of the display shows the key in big letters. The right half shows the sound as a picture: a sun for `WARM`, rings for `RING`, waves for `DEEP` and gusts for `WIND`. The picture moves while the sound plays.
 
-What you prepare lights up as a bright disc, right in its place: on the left for a new key, on the right for a new sound. So you can see from a distance that a change is waiting for Start. The bar at the bottom grows while a sound fades in and shrinks while it fades out; when it is gone, the pedal is silent.
+What you prepare lights up right in its place: the left half is inverted for a new key, the right half for a new sound. So you can see from a distance that a change is waiting for Start. The bar at the bottom grows while a sound fades in and shrinks while it fades out; when it is gone, the pedal is silent.
 
 Keys run from C# to C and are written as on lead sheets (Db, Eb, F#, Ab, Bb).
 

@@ -5,7 +5,7 @@
 // Left the key, right the sound as a picture (it moves while the sound plays),
 // below them a bar that grows and shrinks with the fades.
 //
-// What is prepared and waits for Start lights up as a disc, right in its place.
+// The half that is prepared and waits for Start is inverted.
 #include <math.h>
 #include "Adafruit_GFX.h"
 #include "KeyGlyphs.h"
@@ -29,19 +29,13 @@ class Screen {
     bool sounding = s.key >= 0;
     g_.fillRect(0, 0, 128, 64, 0);
 
-    if (sounding && s.key != s.next_key) {
-      Disc(31, 30, 28.4f, 1);
-      DrawKey(s.next_key, kMediumGlyphs, 31, 30, 0);
-    } else {
-      DrawKey(s.next_key, kBigGlyphs, 31, 30, 1);
-    }
+    bool new_key = sounding && s.key != s.next_key;
+    if (new_key) g_.fillRect(0, 0, 63, 59, 1);
+    DrawKey(s.next_key, 31, 29, new_key ? 0 : 1);
 
-    if (sounding && s.new_sound) {
-      Disc(97, 30, 28.4f, 1);
-      DrawPicture(s.picture, 97, 30, 40, 2.0f, 0, 0);
-    } else {
-      DrawPicture(s.picture, 97, 30, 54, 2.6f, 1, sounding ? s.phase % 4 : 0);
-    }
+    bool new_sound = sounding && s.new_sound;
+    if (new_sound) g_.fillRect(65, 0, 63, 59, 1);
+    DrawPicture(s.picture, 96, 29, 54, 2.6f, new_sound ? 0 : 1, sounding && !new_sound ? s.phase % 4 : 0);
 
     if (sounding) g_.fillRect(0, 61, (int)(128 * s.level + 0.5f), 3, 1);
   }
@@ -58,24 +52,24 @@ class Screen {
   }
 
   // a key's name centred on (cx, cy); flat and sharp sit at the top
-  void DrawKey(int key, const KeyGlyph* glyphs, int cx, int cy, int color) {
+  void DrawKey(int key, int cx, int cy, int color) {
     // Spelled as on worship lead sheets: flats rather than sharps (except F#)
     static const char* const kNames[12] = {"C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
     const char* name = kNames[key];
-    const KeyGlyph& letter = FindGlyph(glyphs, name[0]);
+    const KeyGlyph& letter = FindGlyph(name[0]);
     int w = letter.w;
-    if (name[1]) w += 3 + FindGlyph(glyphs, name[1]).w;
+    if (name[1]) w += 3 + FindGlyph(name[1]).w;
     int x = cx - w / 2, y = cy - letter.h / 2;
     g_.drawBitmap(x, y, letter.bitmap, letter.w, letter.h, color);
     if (name[1]) {
-      const KeyGlyph& sign = FindGlyph(glyphs, name[1]);
+      const KeyGlyph& sign = FindGlyph(name[1]);
       g_.drawBitmap(x + letter.w + 3, y, sign.bitmap, sign.w, sign.h, color);
     }
   }
-  static const KeyGlyph& FindGlyph(const KeyGlyph* glyphs, char c) {
+  static const KeyGlyph& FindGlyph(char c) {
     int i = 0;
-    while (i < 8 && glyphs[i].c != c) i++;
-    return glyphs[i];
+    while (i < 8 && kGlyphs[i].c != c) i++;
+    return kGlyphs[i];
   }
 
   // A picture of about s x s pixels centred on (cx, cy), drawn with a round
