@@ -10,6 +10,7 @@
 // never repeats. No harsh waveforms: the spectrum is what the preset says
 // (plus the optional extras below: breath bands, sparkle, sweep, bubbles).
 #include "DSP.h"
+#include "Pictures.h"
 
 #define MAX_PARTIALS 32
 
@@ -28,7 +29,8 @@ struct Partial {
 };
 
 struct PadPreset {
-  char name[5];  // 4 chars, shown on the display
+  char name[5];     // 4 chars
+  Picture picture;  // stands for the sound on the display, see Pictures.h
   Partial partials[MAX_PARTIALS];
   uint8_t partial_count;
   float wander_db;    // slow random level movement per partial (+- dB)

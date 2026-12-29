@@ -33,6 +33,7 @@ const PadPreset PRESETS[] = {
   // pad does not wobble.
   {
     .name = "WARM",
+    .picture = kSun,
     .partials = {
       {-24, 1,   -2.1f, 0.35f, 0.35f, 1.00f,   0.0f, 0.0f},  // A2
       {-17, 1,   -3.5f, 0.21f, 0.30f, 1.00f,   0.0f, 0.0f},  // E3
@@ -91,6 +92,7 @@ const PadPreset PRESETS[] = {
   // breathing noise bands; a long, very wet hall with octave shimmer.
   {
     .name = "RING",
+    .picture = kRings,
     .partials = {
       { -12, 1,  -23.0f, 0.22f, 0.25f, 1.00f, 0.0f, 0.0f},  // A3  root, quiet
       {  -5, 1,  -17.0f, 0.27f, 0.25f, 1.00f, 0.0f, 0.0f},  // E4  fifth
@@ -130,6 +132,7 @@ const PadPreset PRESETS[] = {
   // one a little higher. Very wide (the sides louder than the middle).
   {
     .name = "DEEP",
+    .picture = kWaves,
     .partials = {
       {-36, 1,  -10.9f, 0.08f, 0.15f, 0.60f,   0.0f, 0.0f},  // A1
       {-24, 1,   -3.6f, 0.22f, 0.25f, 1.00f,  -6.0f, 0.0f},  // A2 (1/2)
@@ -197,6 +200,7 @@ const PadPreset PRESETS[] = {
   // hall is bright with octave shimmer, and the sides are louder than the middle.
   {
     .name = "WIND",
+    .picture = kWind,
     .partials = {
       { -5, 1,  -23.0f, 0.16f, 0.25f, 1.00f,  -8.0f, 0.0f},  // E4 (1/2)
       { -5, 1,  -23.0f, 0.22f, 0.25f, 1.00f,   8.0f, 0.0f},  // E4 (2/2)

@@ -2,21 +2,25 @@
 // What the 128x64 display shows. Only draws into an Adafruit_GFX buffer and
 // knows nothing about the Daisy, so it also compiles on a computer.
 //
-//   nothing prepared:  key big, name of the sound, fade bar | keyboard
-//   change prepared:   playing key and sound > next key and sound (inverted) | keyboard
+// Left:  the twelve keys like the hours of a clock, C at the top. A full dot is
+//        the key that sounds, a ring the one Start will play.
+// Right: the sound as a picture (it moves while the sound plays), below it a
+//        bar that grows and shrinks with the fades.
 //
-// On the keyboard the sounding key is solid, the prepared one chequered.
-#include <string.h>
+// What is prepared and waits for Start lights up as a disc, right in its place.
+#include <math.h>
 #include "Adafruit_GFX.h"
-#include "Fonts/FreeSansBold9pt7b.h"
 #include "KeyGlyphs.h"
+#include "Pictures.h"
 
 struct ScreenState {
-  const char* sound;       // what sounds now (also while it fades out);
-  int key;                 // key 0 = C ... 11 = B, -1 = nothing sounds
-  const char* next_sound;  // what Start will play
-  int next_key;
-  float bar;               // 0..1: progress of a fade, below 0 = no bar
+  int key;          // the key that sounds (also while it fades out):
+                    // 0 = C ... 11 = B, -1 = silence
+  int next_key;     // what Start will play
+  Picture picture;  // of the sound that Start will play
+  bool new_sound;   // Start will change the sound
+  float level;      // 0 = silent ... 1 = faded in
+  int phase;        // counts up to make the picture move
 };
 
 class Screen {
@@ -24,101 +28,114 @@ class Screen {
   explicit Screen(Adafruit_GFX& gfx) : g_(gfx) {}
 
   void Draw(const ScreenState& s) {
+    bool sounding = s.key >= 0;
+    bool new_key = sounding && s.key != s.next_key;
     g_.fillRect(0, 0, 128, 64, 0);
-    DrawKeyboard(s);
-    bool new_sound = s.sound != s.next_sound;
-    if (s.key >= 0 && (new_sound || s.key != s.next_key)) {
-      DrawKey(s.key, kSmallGlyphs, 2, 20, 13, 1);
-      DrawSmall(s.sound, 20, 29);
-      if (s.bar >= 0.0f) g_.fillRect(0, 40, (int)(46 * s.bar), 2, 1);
-      // inverted: prepared, waits for Start
-      g_.fillRect(48, 0, 80, 42, 1);
-      for (int i = -5; i <= 5; i++) g_.drawFastHLine(48, 20 + i, 6 - (i < 0 ? -i : i), 0);
-      if (new_sound) {
-        DrawKey(s.next_key, kSmallGlyphs, 2, 90, 13, 0);
-        DrawName(s.next_sound, 90, 34, 0);
-      } else {
-        DrawKey(s.next_key, kBigGlyphs, 3, 90, 21, 0);
-      }
-    } else {
-      DrawKey(s.next_key, kBigGlyphs, 3, 24, 20, 1);
-      DrawName(s.next_sound, 92, 14, 1);
-      if (s.key < 0) DrawSmall("STOP", 93, 28);
-      if (s.bar >= 0.0f) g_.fillRect(63, 30, (int)(58 * s.bar), 3, 1);
+
+    for (int i = 0; i < 12; i++) Dot(i, 1.5f, 1);
+    if (s.key != s.next_key) {
+      Dot(s.next_key, 5.3f, 1);
+      Dot(s.next_key, 3.2f, 0);
     }
+    if (sounding) Dot(s.key, 5.3f, 1);
+    if (new_key) Disc(32, 32, 19.6f, 1);
+    DrawKey(s.next_key, 32, 32, new_key ? 0 : 1);
+
+    if (sounding && s.new_sound) {
+      Disc(97, 30, 28.4f, 1);
+      DrawPicture(s.picture, 97, 30, 40, 2.0f, 0, 0);
+    } else {
+      DrawPicture(s.picture, 97, 30, 54, 2.6f, 1, sounding ? s.phase % 4 : 0);
+    }
+    if (sounding) g_.fillRect(68, 62, (int)(59 * s.level + 0.5f), 2, 1);
   }
 
  private:
-  static const int kTop = 45, kBottom = 63;  // of the keyboard
+  static constexpr float kTwoPi = 6.28318531f;
+
+  void Disc(float cx, float cy, float r, int color) {
+    for (int y = (int)floorf(cy - r); y <= cy + r; y++) {
+      for (int x = (int)floorf(cx - r); x <= cx + r; x++) {
+        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) g_.drawPixel(x, y, color);
+      }
+    }
+  }
+  // a dot at the hour of a key
+  void Dot(int key, float r, int color) {
+    float a = key * kTwoPi / 12.0f;
+    Disc(32 + roundf(26.4f * sinf(a)), 32 - roundf(26.4f * cosf(a)), r, color);
+  }
 
   // a key's name centred on (cx, cy); flat and sharp sit at the top
-  void DrawKey(int key, const KeyGlyph* glyphs, int gap, int cx, int cy, int color) {
+  void DrawKey(int key, int cx, int cy, int color) {
     // Spelled as on worship lead sheets: flats rather than sharps (except F#)
     static const char* const kNames[12] = {"C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
     const char* name = kNames[key];
-    const KeyGlyph& letter = Find(glyphs, name[0]);
+    const KeyGlyph& letter = FindGlyph(name[0]);
     int w = letter.w;
-    if (name[1]) w += gap + Find(glyphs, name[1]).w;
+    if (name[1]) w += 2 + FindGlyph(name[1]).w;
     int x = cx - w / 2, y = cy - letter.h / 2;
     g_.drawBitmap(x, y, letter.bitmap, letter.w, letter.h, color);
     if (name[1]) {
-      const KeyGlyph& sign = Find(glyphs, name[1]);
-      g_.drawBitmap(x + letter.w + gap, y, sign.bitmap, sign.w, sign.h, color);
+      const KeyGlyph& sign = FindGlyph(name[1]);
+      g_.drawBitmap(x + letter.w + 2, y, sign.bitmap, sign.w, sign.h, color);
     }
   }
-  static const KeyGlyph& Find(const KeyGlyph* glyphs, char c) {
+  static const KeyGlyph& FindGlyph(char c) {
     int i = 0;
-    while (i < 8 && glyphs[i].c != c) i++;
-    return glyphs[i];
+    while (i < 8 && kGlyphs[i].c != c) i++;
+    return kGlyphs[i];
   }
 
-  // a sound's name, bold, centred on (cx, cy)
-  void DrawName(const char* text, int cx, int cy, int color) {
-    int16_t x, y;
-    uint16_t w, h;
-    g_.setFont(&FreeSansBold9pt7b);
-    g_.setTextSize(1);
-    g_.setTextColor(color);
-    g_.getTextBounds(text, 0, 0, &x, &y, &w, &h);
-    g_.setCursor(cx - w / 2 - x, cy - h / 2 - y);
-    g_.print(text);
-  }
-
-  // small text (5x7 pixels per letter), centred on cx, top at y
-  void DrawSmall(const char* text, int cx, int y) {
-    g_.setFont(nullptr);
-    g_.setTextSize(1);
-    g_.setTextColor(1);
-    g_.setCursor(cx - (int)strlen(text) * 3, y);
-    g_.print(text);
-  }
-
-  // one octave, C to B; white keys are 18 pixels wide, black keys 11
-  void DrawKeyboard(const ScreenState& s) {
-    static const int kWhite[7] = {0, 2, 4, 5, 7, 9, 11};
-    static const int kBlack[5] = {1, 3, 6, 8, 10};
-    static const int kBlackEdge[5] = {1, 2, 4, 5, 6};  // the line between white keys it sits on
-    const int height = kBottom - kTop + 1;
-    g_.drawFastHLine(1, kBottom, 127, 1);
-    for (int i = 0; i <= 7; i++) g_.drawFastVLine(1 + i * 18, kTop, height, 1);
-    for (int i = 0; i < 7; i++) Mark(s, kWhite[i], 3 + i * 18, kTop + 2, 15, height - 4);
-    for (int i = 0; i < 5; i++) {
-      int x = kBlackEdge[i] * 18 - 4;
-      g_.fillRect(x - 1, kTop, 13, 13, 0);
-      g_.drawRect(x, kTop, 11, 12, 1);
-      Mark(s, kBlack[i], x + 1, kTop + 1, 9, 10);
-    }
-    g_.drawFastHLine(1, kTop, 127, 1);
-  }
-  void Mark(const ScreenState& s, int key, int x, int y, int w, int h) {
-    if (key == s.key) {
-      g_.fillRect(x, y, w, h, 1);
-    } else if (key == s.next_key) {
-      for (int j = y; j < y + h; j++) {
-        for (int i = x; i < x + w; i++) {
-          if ((i + j) % 2 == 0) g_.drawPixel(i, j, 1);
+  // A picture of about s x s pixels centred on (cx, cy), drawn with a round
+  // pen of radius r. phase 0..3 are the steps of its movement.
+  void DrawPicture(Picture picture, float cx, float cy, float s, float r, int color, int phase) {
+    switch (picture) {
+      case kSun:  // the rays turn
+        Disc(cx, cy, s * 0.23f, color);
+        for (int i = 0; i < 8; i++) {
+          float a = kTwoPi * (i + phase / 4.0f) / 8.0f;
+          for (int n = 0; n <= 8; n++) {
+            float d = s * (0.34f + 0.11f * n / 8.0f);
+            Disc(cx + d * cosf(a), cy + d * sinf(a), r, color);
+          }
         }
+        break;
+      case kRings: {  // the rings breathe
+        Disc(cx, cy, s * 0.09f, color);
+        float inner = phase % 2 ? 0.24f : 0.27f, outer = phase % 2 ? 0.46f : 0.43f;
+        for (int n = 0; n <= 160; n++) {
+          float x = s * cosf(kTwoPi * n / 160.0f), y = s * sinf(kTwoPi * n / 160.0f);
+          Disc(cx + inner * x, cy + inner * y, r - 0.4f, color);
+          Disc(cx + outer * x, cy + outer * y, r - 0.4f, color);
+        }
+        break;
       }
+      case kWaves:  // the waves roll
+        for (int i = -1; i <= 1; i++) {
+          for (int n = 0; n <= 120; n++) {
+            float t = n / 120.0f;
+            Disc(cx + s * (t - 0.5f) * 0.94f,
+                 cy + s * 0.3f * i + s * 0.075f * sinf(kTwoPi * (2.0f * t + phase / 4.0f)), r, color);
+          }
+        }
+        break;
+      case kWind: {  // the gusts blow to and fro
+        float shift = phase % 2 ? s * 0.04f : 0.0f;
+        Gust(cx, cy - 0.08f * s, s, 0.50f, 0.14f, 1, shift, r - 0.2f, color);
+        Gust(cx, cy + 0.10f * s, s, 0.76f, 0.13f, 1, shift, r - 0.2f, color);
+        Gust(cx, cy + 0.27f * s, s, 0.52f, 0.10f, -1, shift, r - 0.2f, color);
+        break;
+      }
+    }
+  }
+  // a line that curls up (up = 1) or down (-1) at its end
+  void Gust(float cx, float y, float s, float length, float curl, int up, float shift, float r, int color) {
+    float x0 = cx - s * 0.47f, x1 = x0 + length * s + shift, q = curl * s;
+    for (int n = 0; n <= 60; n++) Disc(x0 + (x1 - x0) * n / 60.0f, y, r, color);
+    for (int n = 0; n <= 50; n++) {
+      float a = kTwoPi * (0.25f - 0.68f * n / 50.0f);
+      Disc(x1 + q * cosf(a), y - up * q + up * q * sinf(a), r, color);
     }
   }
 

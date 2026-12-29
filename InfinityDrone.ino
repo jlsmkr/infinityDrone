@@ -135,8 +135,15 @@ void startFadeBar(float seconds) {
 
 void drawUi() {
   bool sounding = !is_stopped || is_fading;
-  screen.Draw({current_config->name, sounding ? current_midi % 12 : -1,
-               next_config->name, next_midi % 12, fadeBar()});
+  float bar = fadeBar();
+  ScreenState state;
+  state.key = sounding ? current_midi % 12 : -1;
+  state.next_key = next_midi % 12;
+  state.picture = next_config->picture;
+  state.new_sound = next_config != current_config;
+  state.level = !sounding ? 0.0f : bar >= 0.0f ? bar : 1.0f;
+  state.phase = millis() / 500;
+  screen.Draw(state);
   display.display();
 }
 
@@ -321,17 +328,19 @@ void loop() {
     do_ui_change = true;
   }
 
-  // after Stop: show STOP once the pad has faded out
+  // after Stop: the picture stands still once the pad has faded out
   if (is_fading && !engine.Sounding()) {
     is_fading = false;
     do_ui_change = true;
   }
 
-  // move the fade bar. Only 4 times a second: sending a picture to the display
-  // takes about 25 ms, and the buttons are not read meanwhile
-  static uint32_t last_bar = 0;
-  if (fade_ms != 0 && millis() - last_bar >= 250) {
-    last_bar = millis();
+  // Keep the display moving while something sounds: the bar 4 times a second
+  // during a fade, otherwise the picture twice a second. Not more often: sending
+  // a picture to the display takes about 25 ms, and the buttons are not read
+  // meanwhile.
+  static uint32_t last_move = 0;
+  if ((!is_stopped || is_fading) && millis() - last_move >= (fade_ms != 0 ? 250u : 500u)) {
+    last_move = millis();
     if (millis() - fade_start >= fade_ms) fade_ms = 0;
     do_ui_change = true;
   }
