@@ -7,6 +7,7 @@
 //
 // The half that is prepared and waits for Start is inverted.
 #include <math.h>
+#include <string.h>
 #include "Adafruit_GFX.h"
 #include "KeyGlyphs.h"
 #include "Pictures.h"
@@ -40,8 +41,48 @@ class Screen {
     if (sounding) g_.fillRect(0, 61, (int)(128 * s.level + 0.5f), 3, 1);
   }
 
+  // Start-up: a pen draws an infinity sign, then the name and the version open
+  // up from the middle and stay for a moment. ms counts from the start of it.
+  static constexpr uint32_t kStartMs = 2750;
+  void DrawStart(uint32_t ms, const char* version) {
+    static constexpr float kSignMs = 950.0f, kTextMs = 300.0f;
+    static constexpr int kSteps = 240;
+    g_.fillRect(0, 0, 128, 64, 0);
+
+    // one round, starting in the middle; the pen sets off and arrives gently
+    int steps = (int)(kSteps * Ease(ms / kSignMs) + 0.5f);
+    for (int n = 0; n <= steps; n++) {
+      float a = kTwoPi * (0.25f + (float)n / kSteps);
+      float d = 1.0f + sinf(a) * sinf(a);
+      float x = 63.5f - 44.0f * cosf(a) / d, y = 20.0f - 48.0f * sinf(a) * cosf(a) / d;
+      Disc(x, y, n == steps && steps < kSteps ? 3.6f : 2.2f, 1);
+    }
+
+    int half = (int)(64 * Ease((ms - kSignMs) / kTextMs) + 0.5f);
+    if (half == 0) return;
+    g_.setTextColor(1);
+    g_.setTextSize(1);
+    PrintCentred("INFINITY DRONE", 44);
+    PrintCentred(version, 56);
+    g_.fillRect(0, 42, 64 - half, 22, 0);
+    g_.fillRect(64 + half, 42, 64 - half, 22, 0);
+  }
+
  private:
   static constexpr float kTwoPi = 6.28318531f;
+
+  // 0 ... 1 with a soft start and end
+  static float Ease(float t) {
+    if (t <= 0.0f) return 0.0f;
+    if (t >= 1.0f) return 1.0f;
+    return t * t * (3.0f - 2.0f * t);
+  }
+
+  // the built-in font: 6 pixels per letter, the last one is a gap
+  void PrintCentred(const char* text, int y) {
+    g_.setCursor((129 - 6 * (int)strlen(text)) / 2, y);
+    g_.print(text);
+  }
 
   void Disc(float cx, float cy, float r, int color) {
     for (int y = (int)floorf(cy - r); y <= cy + r; y++) {

@@ -258,15 +258,8 @@ void setup() {
   delay(20);  // let the pull-ups settle
   if (digitalRead(15) == LOW && digitalRead(16) == LOW) StartUpdateMode();
 
-  // start-up screen with the version
-  uint32_t splash_start = millis();
+  // the display's memory holds noise after switching on
   display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
-  display.setTextSize(1);
-  display.setCursor(22, 18);
-  display.print("INFINITY DRONE");
-  display.setCursor(46, 36);
-  display.print("v" FIRMWARE_VERSION);
   display.display();
 
   // DTCM is not cleared at boot like normal RAM: start from zeros
@@ -286,7 +279,12 @@ void setup() {
   DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 #endif
 
-  while (millis() - splash_start < 1500) {}  // show the version for a moment
+  // start-up animation with the version, before the audio starts
+  uint32_t anim_start = millis();
+  for (uint32_t ms = 0; ms < Screen::kStartMs; ms = millis() - anim_start) {
+    screen.DrawStart(ms, "v" FIRMWARE_VERSION);
+    display.display();
+  }
   drawUi();
 
   DAISY.begin(AudioCallback);
