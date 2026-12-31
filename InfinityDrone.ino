@@ -141,7 +141,9 @@ void drawUi() {
   state.next_key = next_midi % 12;
   state.picture = next_config->picture;
   state.new_sound = next_config != current_config;
-  state.level = !sounding ? 0.0f : bar >= 0.0f ? bar : 1.0f;
+  // No bar running: full while playing, empty after Stop. An older pad with a
+  // longer release can still sound when the bar has already run out.
+  state.level = bar >= 0.0f ? bar : is_stopped ? 0.0f : 1.0f;
   state.phase = millis() / 500;
   screen.Draw(state);
   display.display();
